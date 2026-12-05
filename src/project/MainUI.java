@@ -41,6 +41,7 @@ public class MainUI {
 	}
 	public void startMainApp() {
         f.setLayout(null);
+        f.setLocationRelativeTo(null);
         f.setSize(340, 320);
         f.setResizable(false);
         mainPanel.setBounds(10, 35, 300,300);
@@ -51,12 +52,28 @@ public class MainUI {
         p1.add(l1);
         mainPanel.add(p1);
         p2.add(bSJF);
+        bSJF.addActionListener(e->{
+        	AlgoPopup SJF = new AlgoPopup(1); 
+        	SJF.startAlgoPopup();
+        });
         p2.add(bSRTF);
+        bSRTF.addActionListener(e->{
+        	AlgoPopup SRTF = new AlgoPopup(2); 
+        	SRTF.startAlgoPopup();
+        });
         mainPanel.add(p2);
         p3.add(l2);
         mainPanel.add(p3);
         p4.add(bLOOK);
+        bLOOK.addActionListener(e->{
+        	Algo2 LOOK = new Algo2(1); 
+	    	LOOK.startAlgo2();
+        });
         p4.add(bSSTF);
+        bSSTF.addActionListener(e->{
+        	Algo2 SSTF = new Algo2(2); 
+	        SSTF.startAlgo2();
+        });
         mainPanel.add(p4);
         p7.setLayout(new FlowLayout(FlowLayout.LEFT));
         p7.add(bAbout); 
@@ -76,7 +93,7 @@ public class MainUI {
     }
 	public class aboutPage{
 		private JFrame f;
-		private JPanel mainPanel, p1, p2, p3,p4,p5,p6,p7;
+		private JPanel mainPanel, p1, p2, p3,p4,p5;
 		private JLabel l1,l2,l3,l4;
 		private JButton back;
 		public aboutPage() {
@@ -98,7 +115,7 @@ public class MainUI {
 		}
 		public void startAboutPage() {
 			    f.setLayout(null);
-
+			    f.setLocationRelativeTo(null);
 		        f.setResizable(false);
 		        f.setSize(540, 300);
 		        mainPanel.setBounds(10, 35, 500, 220);
@@ -127,7 +144,196 @@ public class MainUI {
 		        f.add(p5);
 		        f.setVisible(true);
 		} 
-	}	
+		
+		
+	}
+	
+	public class AlgoPopup {
+		private JFrame f;
+	    private JPanel mainPanel, p1, p2;
+	    private JLabel l1;
+	    private JTextField t1;
+	    private JButton b1;
+	    public AlgoPopup(int choice) {    	
+	        f = new JFrame("Processes");
+	        mainPanel = new JPanel(new GridLayout(2, 1));
+	        p1 = new JPanel();
+	        p2 = new JPanel();
+
+	        l1 = new JLabel("Number of processes:");
+	        t1 = new JTextField(10);
+	        b1 = new JButton("Submit");
+
+	        b1.addActionListener(e -> {
+	            try {
+	                int n = Integer.parseInt(t1.getText().trim());
+	                if (n < 10) {
+	                    JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
+	                        "Invalid", JOptionPane.ERROR_MESSAGE);
+	                } else {
+	                	f.dispose();
+	                	if (choice == 1) {
+	                		Algo1 SJF = new Algo1(n);
+		                	SJF.startAlgo1();
+	                	}
+	                	else {
+	                		Algo1 SRTF = new Algo1(n);
+	                		SRTF.startAlgo1();
+	                	}
+	                }
+	            } catch (NumberFormatException ex) {
+	                JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
+	                    "Invalid", JOptionPane.ERROR_MESSAGE);
+	            }
+	        });
+	       
+	    }
+	    public void startAlgoPopup() {
+	    		f.setLocationRelativeTo(null);
+		    	f.setLayout(null);
+		    	mainPanel.setBounds(0, 0, 300, 150);
+		        f.setResizable(false);
+	    	    p1.add(l1);
+		        p1.add(t1);
+		        p2.add(b1);
+
+		        mainPanel.add(p1);
+		        mainPanel.add(p2);
+
+		        f.add(mainPanel);
+		        f.setSize(300, 150);
+		        f.setVisible(true);
+	    }
+	}
+	public class Algo1 {
+	    private JFrame f;
+	    private JPanel mainPanel, headerPanel, submitPanel;
+	    private JPanel[] rows;
+	    private JLabel l1, l2, l3;
+	    private JTextField[] pid, at, bt;
+	    private JButton b1;
+	    private int n;
+
+	    public Algo1(int n) {
+	        this.n = n;
+	        f = new JFrame("Process Details");
+	        mainPanel = new JPanel(new GridLayout(n + 2, 1));
+	        headerPanel = new JPanel(new GridLayout(1, 3));
+	        submitPanel = new JPanel();
+
+	        l1 = new JLabel("PID", SwingConstants.CENTER);
+	        l2 = new JLabel("Arrival Time", SwingConstants.CENTER);
+	        l3 = new JLabel("Burst Time", SwingConstants.CENTER);
+	        b1 = new JButton("Submit");
+
+	        rows = new JPanel[n];
+	        pid = new JTextField[n];
+	        at = new JTextField[n];
+	        bt = new JTextField[n];
+
+	        for (int i = 0; i < n; i++) {
+	            rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
+	            pid[i] = new JTextField(8);
+	            at[i] = new JTextField(8);
+	            bt[i] = new JTextField(8);
+
+	            rows[i].add(pid[i]);
+	            rows[i].add(at[i]);
+	            rows[i].add(bt[i]);
+	        }
+
+	        b1.addActionListener(e -> {
+	            for (int i = 0; i < n; i++) {
+	                String p = pid[i].getText();
+	                String a = at[i].getText();
+	                String b = bt[i].getText();
+	                System.out.println(p + " " + a + " " + b);
+	            }
+	        });
+	    }
+
+	    public void startAlgo1() {
+	    	f.setLocationRelativeTo(null);
+	        headerPanel.add(l1);
+	        headerPanel.add(l2);
+	        headerPanel.add(l3);
+	        mainPanel.add(headerPanel);
+
+	        for (int i = 0; i < n; i++) {
+	            mainPanel.add(rows[i]);
+	        }
+
+	        submitPanel.add(b1);
+	        mainPanel.add(submitPanel);
+
+	        f.add(new JScrollPane(mainPanel));
+	        f.setSize(400, 400);
+	        f.setLocationRelativeTo(null);
+	        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	        f.setVisible(true);
+	    }
+	}
+	
+	public class Algo2 {
+	    private JFrame f;
+	    private JPanel mainPanel, p1, p2, p3, p4, submitPanel;
+	    private JLabel l1, l2, l3, l4;
+	    private JTextField t1, t2, t3;
+	    private JComboBox<String> dir;
+	    private JButton b1;
+
+	    public Algo2(int n) {
+
+	        f = new JFrame("Disk Scheduling Input");
+	        mainPanel = new JPanel();
+	        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+	        p1 = new JPanel();
+	        p2 = new JPanel();
+	        p3 = new JPanel();
+	        p4 = new JPanel();
+
+	        submitPanel = new JPanel();
+
+	        l1 = new JLabel("Initial head position:");
+	        l2 = new JLabel("Disk size (cylinders):");
+	        l3 = new JLabel("Initial direction:");
+	        l4 = new JLabel("Cylinder Sequence (Comma-separated):");
+	        l4.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+
+	        t1 = new JTextField(8);
+	        t2 = new JTextField(8);
+	        t3 = new JTextField(25);
+	        dir = new JComboBox<>(new String[]{"Left", "Right"});
+	        b1 = new JButton("Submit");
+
+	        // (keep your existing b1.addActionListener(...) block here, unchanged)
+	    }
+
+	    public void startAlgo2() {
+	        f.setResizable(false);
+	        p1.add(l1);
+	        p1.add(t1);
+	        p2.add(l2);
+	        p2.add(t2);
+	        p3.add(l3);
+	        p3.add(dir);
+	        p4.add(t3);
+	        submitPanel.add(b1);
+
+	        mainPanel.add(p1);
+	        mainPanel.add(p2);
+	        mainPanel.add(p3);
+	        mainPanel.add(l4);
+	        mainPanel.add(p4);          // this line was missing
+	        mainPanel.add(submitPanel);
+
+	        f.add(mainPanel);
+	        f.setSize(450, 300);
+	        f.setLocationRelativeTo(null);
+	        f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+	        f.setVisible(true);
+	    }
+	}
 	
 	public static void main(String[] args) {
 		MainUI app = new MainUI();
