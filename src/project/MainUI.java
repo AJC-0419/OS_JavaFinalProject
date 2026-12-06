@@ -307,7 +307,7 @@ public class MainUI {
 	        dir = new JComboBox<>(new String[]{"Left", "Right"});
 	        b1 = new JButton("Submit");
 
-	        // (keep your existing b1.addActionListener(...) block here, unchanged)
+	      
 	    }
 
 	    public void startAlgo2() {
@@ -325,13 +325,12 @@ public class MainUI {
 	        mainPanel.add(p2);
 	        mainPanel.add(p3);
 	        mainPanel.add(l4);
-	        mainPanel.add(p4);          // this line was missing
+	        mainPanel.add(p4);          
 	        mainPanel.add(submitPanel);
 
 	        f.add(mainPanel);
 	        f.setSize(450, 300);
 	        f.setLocationRelativeTo(null);
-	        f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 	        f.setVisible(true);
 	    }
 	}
