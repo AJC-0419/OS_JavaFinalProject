@@ -379,7 +379,7 @@ public class MainUI {
 					runLookScheduler();
 				}
 				else {
-					//for SSTF;
+					runSSTFScheduler();
 				}
 			});
 			b2.addActionListener(e -> resetFields());
@@ -476,8 +476,6 @@ public class MainUI {
 							"Empty Sequence",
 							JOptionPane.WARNING_MESSAGE);
 					return;
-				}else {
-					runSSTFScheduler();
 				}
 
 				DISKSched scheduler = new SSTF(null, diskSize);
