@@ -1,8 +1,7 @@
 package project;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.*;
 
 
@@ -40,304 +39,442 @@ public class MainUI {
 
 	}
 	public void startMainApp() {
-        f.setLayout(null);
-        f.setLocationRelativeTo(null);
-        f.setSize(340, 320);
-        f.setResizable(false);
-        mainPanel.setBounds(10, 35, 300,300);
-        GridLayout design = new GridLayout(3,2);
-        design.setHgap(10);
-        design.setVgap(10);
-        mainPanel.setLayout(design);
-        p1.add(l1);
-        mainPanel.add(p1);
-        p2.add(bSJF);
-        bSJF.addActionListener(e->{
-        	AlgoPopup SJF = new AlgoPopup(1); 
-        	SJF.startAlgoPopup();
-        });
-        p2.add(bSRTF);
-        bSRTF.addActionListener(e->{
-        	AlgoPopup SRTF = new AlgoPopup(2); 
-        	SRTF.startAlgoPopup();
-        });
-        mainPanel.add(p2);
-        p3.add(l2);
-        mainPanel.add(p3);
-        p4.add(bLOOK);
-        bLOOK.addActionListener(e->{
-        	Algo2 LOOK = new Algo2(1); 
-	    	LOOK.startAlgo2();
-        });
-        p4.add(bSSTF);
-        bSSTF.addActionListener(e->{
-        	Algo2 SSTF = new Algo2(2); 
-	        SSTF.startAlgo2();
-        });
-        mainPanel.add(p4);
-        p7.setLayout(new FlowLayout(FlowLayout.LEFT));
-        p7.add(bAbout); 
-        bAbout.addActionListener(e->{
-        	f.dispose();
-        	aboutPage about = new aboutPage();
-        	about.startAboutPage();
-        });
-        mainPanel.add(p7);
-        p6.setLayout(new FlowLayout(FlowLayout.RIGHT));
-        bExit.addActionListener(e ->{f.dispose();});
-        p6.add(bExit);        
-        mainPanel.add(p6);
-       
-        f.add(mainPanel);
-        f.setVisible(true);
-    }
-	public class aboutPage{
+		f.setLayout(null);
+		f.setLocationRelativeTo(null);
+		f.setSize(340, 320);
+		f.setResizable(false);
+		mainPanel.setBounds(10, 35, 300, 300);
+		GridLayout design = new GridLayout(3, 2);
+		design.setHgap(10);
+		design.setVgap(10);
+		mainPanel.setLayout(design);
+		p1.add(l1);
+		mainPanel.add(p1);
+		p2.add(bSJF);
+		bSJF.addActionListener(e -> {
+			AlgoPopup SJF = new AlgoPopup(1);
+			SJF.startAlgoPopup();
+		});
+		p2.add(bSRTF);
+		bSRTF.addActionListener(e -> {
+			AlgoPopup SRTF = new AlgoPopup(2);
+			SRTF.startAlgoPopup();
+		});
+		mainPanel.add(p2);
+		p3.add(l2);
+		mainPanel.add(p3);
+		p4.add(bLOOK);
+		bLOOK.addActionListener(e -> {
+			Algo2 LOOK = new Algo2(1);
+			LOOK.startAlgo2();
+		});
+		p4.add(bSSTF);
+		bSSTF.addActionListener(e -> {
+			Algo2 SSTF = new Algo2(2);
+			SSTF.startAlgo2();
+		});
+		mainPanel.add(p4);
+		p7.setLayout(new FlowLayout(FlowLayout.LEFT));
+		p7.add(bAbout);
+		bAbout.addActionListener(e -> {
+			f.dispose();
+			aboutPage about = new aboutPage();
+			about.startAboutPage();
+		});
+		mainPanel.add(p7);
+		p6.setLayout(new FlowLayout(FlowLayout.RIGHT));
+		bExit.addActionListener(e -> { f.dispose(); });
+		p6.add(bExit);
+		mainPanel.add(p6);
+
+		f.add(mainPanel);
+		f.setVisible(true);
+	}
+
+	public class aboutPage {
 		private JFrame f;
-		private JPanel mainPanel, p1, p2, p3,p4,p5;
-		private JLabel l1,l2,l3,l4;
+		private JPanel mainPanel, p1, p2, p3, p4, p5;
+		private JLabel l1, l2, l3, l4;
 		private JButton back;
+
 		public aboutPage() {
-			
 			f = new JFrame("About");
 			mainPanel = new JPanel();
-			p1= new JPanel ();
+			p1 = new JPanel();
 			p2 = new JPanel();
 			p3 = new JPanel();
 			p4 = new JPanel();
-			p5 = new JPanel (); 
-			l1 = new JLabel ("Group Number"); 
-			l2 = new JLabel ("Members"); 
-			l3 = new JLabel ("1"); 
-			l4 = new JLabel ("<html>Aaron Josh Cabasis - Leader <br>"
-					+ "Alyssa Pauline Noche - Documentation <br> Jared Andre Carreon - Testing "
-					+ " <br>Karl Johann Trillana - Video </html>"); 
+			p5 = new JPanel();
+			l1 = new JLabel("Group Number");
+			l2 = new JLabel("Members");
+			l3 = new JLabel("1");
+			l4 = new JLabel("hello");
 			back = new JButton("Back");
 		}
-		public void startAboutPage() {
-			    f.setLayout(null);
-			    f.setLocationRelativeTo(null);
-		        f.setResizable(false);
-		        f.setSize(540, 300);
-		        mainPanel.setBounds(10, 35, 500, 220);
-		        GridLayout design = new GridLayout(3,2);
 
-		        mainPanel.setLayout(design);
-		        p1.add(l1);
-		        p2.add(l3);
-		        mainPanel.add(p1);
-		        mainPanel.add(p3);
-		        p3.add(l2);
-		        p4.add(l4);
-		        p5.setLayout(new FlowLayout(FlowLayout.CENTER));
-		        back.setPreferredSize(buttonSouthSize);
-		        back.addActionListener(e ->{
-		        	f.dispose();
-		        	MainUI app = new MainUI();
-		    		app.startMainApp();
-		        });
-		        p5.add(back);
-		        p5.setBounds(10, 190, 500, 45);  
-		        mainPanel.add(p2);
-		        mainPanel.add(p4);
-		        
-		        f.add(mainPanel);
-		        f.add(p5);
-		        f.setVisible(true);
-		} 
-		
-		
+		public void startAboutPage() {
+			f.setLayout(null);
+			f.setLocationRelativeTo(null);
+			f.setResizable(false);
+			f.setSize(540, 300);
+			mainPanel.setBounds(10, 35, 500, 220);
+			GridLayout design = new GridLayout(3, 2);
+
+			mainPanel.setLayout(design);
+			p1.add(l1);
+			p2.add(l3);
+			mainPanel.add(p1);
+			mainPanel.add(p3);
+			p3.add(l2);
+			p4.add(l4);
+			p5.setLayout(new FlowLayout(FlowLayout.CENTER));
+			back.setPreferredSize(buttonSouthSize);
+			back.addActionListener(e -> {
+				f.dispose();
+				MainUI app = new MainUI();
+				app.startMainApp();
+			});
+			p5.add(back);
+			p5.setBounds(10, 190, 500, 45);
+			mainPanel.add(p2);
+			mainPanel.add(p4);
+
+			f.add(mainPanel);
+			f.add(p5);
+			f.setVisible(true);
+		}
 	}
-	
+
 	public class AlgoPopup {
 		private JFrame f;
-	    private JPanel mainPanel, p1, p2;
-	    private JLabel l1;
-	    private JTextField t1;
-	    private JButton b1;
-	    public AlgoPopup(int choice) {    	
-	        f = new JFrame("Processes");
-	        mainPanel = new JPanel(new GridLayout(2, 1));
-	        p1 = new JPanel();
-	        p2 = new JPanel();
+		private JPanel mainPanel, p1, p2;
+		private JLabel l1;
+		private JTextField t1;
+		private JButton b1;
 
-	        l1 = new JLabel("Number of processes:");
-	        t1 = new JTextField(10);
-	        b1 = new JButton("Submit");
+		public AlgoPopup(int choice) {
+			f = new JFrame("Processes");
+			mainPanel = new JPanel(new GridLayout(2, 1));
+			p1 = new JPanel();
+			p2 = new JPanel();
 
-	        b1.addActionListener(e -> {
-	            try {
-	                int n = Integer.parseInt(t1.getText().trim());
-	                if (n < 10) {
-	                    JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
-	                        "Invalid", JOptionPane.ERROR_MESSAGE);
-	                } else {
-	                	f.dispose();
-	                	if (choice == 1) {
-	                		Algo1 SJF = new Algo1(n);
-		                	SJF.startAlgo1();
-	                	}
-	                	else {
-	                		CPUSched scheduler = new SRTFScheduler();
-	                	    SRTFFrame SRTF = new SRTFFrame(n, scheduler);
-	                	    SRTF.startSRTF();
-	                	}
-	                }
-	            } catch (NumberFormatException ex) {
-	                JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
-	                    "Invalid", JOptionPane.ERROR_MESSAGE);
-	            }
-	        });
-	       
-	    }
-	    public void startAlgoPopup() {
-	    		f.setLocationRelativeTo(null);
-		    	f.setLayout(null);
-		    	mainPanel.setBounds(0, 0, 300, 150);
-		        f.setResizable(false);
-	    	    p1.add(l1);
-		        p1.add(t1);
-		        p2.add(b1);
+			l1 = new JLabel("Number of processes:");
+			t1 = new JTextField(10);
+			b1 = new JButton("Submit");
+			
+			b1.addActionListener(e -> {
+				try {
+					int n = Integer.parseInt(t1.getText().trim());
+					if (n < 10) {
+						JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
+								"Invalid", JOptionPane.ERROR_MESSAGE);
+					} else {
+						f.dispose();
+						if (choice == 1) {
+							Algo1 SJF = new Algo1(n, choice);
+							SJF.startAlgo1();
+						} else {
+							Algo1 SRTF = new Algo1(n, choice);
+							SRTF.startAlgo1();
+							
+						}
+					}
+				} catch (NumberFormatException ex) {
+					JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
+							"Invalid", JOptionPane.ERROR_MESSAGE);
+				}
+			});
+		}
 
-		        mainPanel.add(p1);
-		        mainPanel.add(p2);
+		public void startAlgoPopup() {
+			f.setLocationRelativeTo(null);
+			f.setLayout(null);
+			mainPanel.setBounds(0, 0, 300, 150);
+			f.setResizable(false);
+			p1.add(l1);
+			p1.add(t1);
+			p2.add(b1);
 
-		        f.add(mainPanel);
-		        f.setSize(300, 150);
-		        f.setVisible(true);
-	    }
+			mainPanel.add(p1);
+			mainPanel.add(p2);
+
+			f.add(mainPanel);
+			f.setSize(300, 150);
+			f.setVisible(true);
+		}
 	}
+
 	public class Algo1 {
-	    private JFrame f;
-	    private JPanel mainPanel, headerPanel, submitPanel;
-	    private JPanel[] rows;
-	    private JLabel l1, l2, l3;
-	    private JTextField[] pid, at, bt;
-	    private JButton b1;
-	    private int n;
+		private JFrame f;
+		private JPanel mainPanel, headerPanel, submitPanel;
+		private JPanel[] rows;
+		private JLabel l1, l2, l3;
+		private JTextField[] pid, at, bt;
+		private JButton b1, b2;
+		private int n;
+		private int choice;
 
-	    public Algo1(int n) {
-	        this.n = n;
-	        f = new JFrame("Process Details");
-	        mainPanel = new JPanel(new GridLayout(n + 2, 1));
-	        headerPanel = new JPanel(new GridLayout(1, 3));
-	        submitPanel = new JPanel();
+		public Algo1(int n, int choice) {
+			this.n = n;
+			this.choice = choice;
+			String title = (choice == 1) ? "Process Details - SJF" : "Process Details - SRTF";
+			f = new JFrame(title);
+			mainPanel = new JPanel(new GridLayout(n + 2, 1));
+			headerPanel = new JPanel(new GridLayout(1, 3));
+			submitPanel = new JPanel();
 
-	        l1 = new JLabel("PID", SwingConstants.CENTER);
-	        l2 = new JLabel("Arrival Time", SwingConstants.CENTER);
-	        l3 = new JLabel("Burst Time", SwingConstants.CENTER);
-	        b1 = new JButton("Submit");
+			l1 = new JLabel("PID", SwingConstants.CENTER);
+			l2 = new JLabel("Arrival Time", SwingConstants.CENTER);
+			l3 = new JLabel("Burst Time", SwingConstants.CENTER);
+			b1 = new JButton("Submit");
+			b2 = new JButton("Reset"); 
 
-	        rows = new JPanel[n];
-	        pid = new JTextField[n];
-	        at = new JTextField[n];
-	        bt = new JTextField[n];
+			rows = new JPanel[n];
+			pid = new JTextField[n];
+			at = new JTextField[n];
+			bt = new JTextField[n];
 
-	        for (int i = 0; i < n; i++) {
-	            rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
-	            pid[i] = new JTextField(8);
-	            at[i] = new JTextField(8);
-	            bt[i] = new JTextField(8);
+			for (int i = 0; i < n; i++) {
+				rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
+				pid[i] = new JTextField(8);
+				at[i] = new JTextField(8);
+				bt[i] = new JTextField(8);
 
-	            rows[i].add(pid[i]);
-	            rows[i].add(at[i]);
-	            rows[i].add(bt[i]);
-	        }
+				rows[i].add(pid[i]);
+				rows[i].add(at[i]);
+				rows[i].add(bt[i]);
+			}
 
-	        b1.addActionListener(e -> {
-	            for (int i = 0; i < n; i++) {
-	                String p = pid[i].getText();
-	                String a = at[i].getText();
-	                String b = bt[i].getText();
-	                System.out.println(p + " " + a + " " + b);
-	            }
-	        });
-	    }
+			b1.addActionListener(e -> {
+				if (choice == 1) {
+					// SJF logic here
+				} else {
+					runSRTFScheduler(pid, at, bt, f);
+				}
+			});
+			b2.addActionListener(e -> resetFields());
+		}
+		private void resetFields() {
+			for (int i = 0; i < n; i++) {
+				pid[i].setText("");
+				at[i].setText("");
+				bt[i].setText("");
+			}
+		}
 
-	    public void startAlgo1() {
-	    	f.setLocationRelativeTo(null);
-	        headerPanel.add(l1);
-	        headerPanel.add(l2);
-	        headerPanel.add(l3);
-	        mainPanel.add(headerPanel);
+		public void startAlgo1() {
+			f.setLocationRelativeTo(null);
+			headerPanel.add(l1);
+			headerPanel.add(l2);
+			headerPanel.add(l3);
+			mainPanel.add(headerPanel);
 
-	        for (int i = 0; i < n; i++) {
-	            mainPanel.add(rows[i]);
-	        }
+			for (int i = 0; i < n; i++) {
+				mainPanel.add(rows[i]);
+			}
 
-	        submitPanel.add(b1);
-	        mainPanel.add(submitPanel);
+			submitPanel.add(b1);
+			submitPanel.add(b2);
+			mainPanel.add(submitPanel);
 
-	        f.add(new JScrollPane(mainPanel));
-	        f.setSize(400, 400);
-	        f.setLocationRelativeTo(null);
-	        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-	        f.setVisible(true);
-	    }
+			f.add(new JScrollPane(mainPanel));
+			f.setSize(400, 400);
+			f.setLocationRelativeTo(null);
+			f.setVisible(true);
+		}
 	}
-	
+
+	private void runSRTFScheduler(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
+		try {
+			List<ProcessInfo> procList = new ArrayList<>();
+			List<Integer> seenPids = new ArrayList<>();
+
+			for (int i = 0; i < pidFields.length; i++) {
+				int rowNum = i + 1;
+				String pText = pidFields[i].getText().trim();
+				String aText = atFields[i].getText().trim();
+				String bText = btFields[i].getText().trim();
+
+				if (pText.isEmpty() || aText.isEmpty() || bText.isEmpty()) {
+					JOptionPane.showMessageDialog(parent,
+							"Row " + rowNum + " is incomplete. Fill in PID, Arrival Time, and Burst Time.",
+							"Invalid Input",
+							JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+
+				int p = Integer.parseInt(pText);
+				int a = Integer.parseInt(aText);
+				int b = Integer.parseInt(bText);
+
+				if (p < 1 || a < 0 || b < 1) {
+					JOptionPane.showMessageDialog(parent,
+							"Row " + rowNum + ": PID >= 1, Arrival Time >= 0, and Burst Time >= 1.",
+							"Invalid Input",
+							JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+
+				if (seenPids.contains(p)) {
+					JOptionPane.showMessageDialog(parent,
+							"Row " + rowNum + ": PID " + p + " is already used.",
+							"Duplicate PID",
+							JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+
+				seenPids.add(p);
+				procList.add(new ProcessInfo(p, a, b));
+			}
+
+			CPUSched scheduler = new SRTFScheduler();
+			ScheduleResult result = scheduler.schedule(procList);
+
+			SRTFResultFrame out = new SRTFResultFrame(result);
+			out.startResult();
+
+		} catch (NumberFormatException ex) {
+			JOptionPane.showMessageDialog(parent,
+					"Please enter valid whole numbers for PID, Arrival Time, and Burst Time.",
+					"Format Error",
+					JOptionPane.ERROR_MESSAGE);
+		}
+	}
+
 	public class Algo2 {
-	    private JFrame f;
-	    private JPanel mainPanel, p1, p2, p3, p4, submitPanel;
-	    private JLabel l1, l2, l3, l4;
-	    private JTextField t1, t2, t3;
-	    private JComboBox<String> dir;
-	    private JButton b1;
+		private JFrame f;
+		private JPanel mainPanel, p1, p2, p3, p4, submitPanel;
+		private JLabel l1, l2, l3, l4;
+		private JTextField t1, t2, t3;
+		private JComboBox<String> dir;
+		private JButton b1, b2;
+		private int choice;
 
-	    public Algo2(int n) {
+		public Algo2(int n) {
+			this.choice = n;
+			String title = (choice == 1) ? "Disk Scheduling - LOOK Algorithm" : "Disk Scheduling - SSTF Algorithm";
+			f = new JFrame(title);
+			mainPanel = new JPanel();
+			mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+			p1 = new JPanel();
+			p2 = new JPanel();
+			p3 = new JPanel();
+			p4 = new JPanel();
+			submitPanel = new JPanel();
+			l1 = new JLabel("Initial head position:");
+			l2 = new JLabel("Disk size (cylinders):");
+			l3 = new JLabel("Initial direction:");
+			l4 = new JLabel("Cylinder Sequence (Comma-separated):");
+			l4.setAlignmentX(JComponent.CENTER_ALIGNMENT);
 
-	        f = new JFrame("Disk Scheduling Input");
-	        mainPanel = new JPanel();
-	        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
-	        p1 = new JPanel();
-	        p2 = new JPanel();
-	        p3 = new JPanel();
-	        p4 = new JPanel();
+			t1 = new JTextField(8);
+			t2 = new JTextField(8);
+			t3 = new JTextField(25);
+			dir = new JComboBox<>(new String[]{"Left", "Right"});
+			b1 = new JButton("Submit");
+			b2 = new JButton("Reset"); 
 
-	        submitPanel = new JPanel();
+			b1.addActionListener(e -> {
+				if (choice == 1) {
+					runLookScheduler();
+				}
+				else {
+					//for SSTF;
+				}
+			});
+			b2.addActionListener(e -> resetFields());
+		}
 
-	        l1 = new JLabel("Initial head position:");
-	        l2 = new JLabel("Disk size (cylinders):");
-	        l3 = new JLabel("Initial direction:");
-	        l4 = new JLabel("Cylinder Sequence (Comma-separated):");
-	        l4.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+		private void runLookScheduler() {
+			try {
+				int head = Integer.parseInt(t1.getText().trim());
+				int diskSize = Integer.parseInt(t2.getText().trim());
+				boolean movingRight = "Right".equals(dir.getSelectedItem());
 
-	        t1 = new JTextField(8);
-	        t2 = new JTextField(8);
-	        t3 = new JTextField(25);
-	        dir = new JComboBox<>(new String[]{"Left", "Right"});
-	        b1 = new JButton("Submit");
+				if (diskSize <= 0 || diskSize > LOOK.MAX_LIMIT || head < 0 || head > LOOK.MAX_LIMIT) {
+					JOptionPane.showMessageDialog(f,
+							"Disk size must be 1 to " + LOOK.MAX_LIMIT + " and head must be 0 to " + LOOK.MAX_LIMIT + ".",
+							"Invalid Input",
+							JOptionPane.ERROR_MESSAGE);
+					return;
+				}
 
-	      
-	    }
+				String[] parts = t3.getText().split(",");
+				List<Integer> cylList = new ArrayList<>();
+				for (String item : parts) {
+					String trimmed = item.trim();
+					if (!trimmed.isEmpty()) {
+						int cyl = Integer.parseInt(trimmed);
+						if (cyl < 0 || cyl >= diskSize) {
+							JOptionPane.showMessageDialog(f,
+									"Cylinder " + cyl + " is out of bounds (0 to " + (diskSize - 1) + ").",
+									"Invalid Cylinder",
+									JOptionPane.ERROR_MESSAGE);
+							return;
+						}
+						cylList.add(cyl);
+					}
+				}
 
-	    public void startAlgo2() {
-	        f.setResizable(false);
-	        p1.add(l1);
-	        p1.add(t1);
-	        p2.add(l2);
-	        p2.add(t2);
-	        p3.add(l3);
-	        p3.add(dir);
-	        p4.add(t3);
-	        submitPanel.add(b1);
+				if (cylList.isEmpty()) {
+					JOptionPane.showMessageDialog(f,
+							"Please enter at least one valid cylinder number.",
+							"Empty Sequence",
+							JOptionPane.WARNING_MESSAGE);
+					return;
+				}
 
-	        mainPanel.add(p1);
-	        mainPanel.add(p2);
-	        mainPanel.add(p3);
-	        mainPanel.add(l4);
-	        mainPanel.add(p4);          
-	        mainPanel.add(submitPanel);
+				DISKSched scheduler = new LOOK(null, diskSize);
+				DiskResult result = scheduler.schedule(head, diskSize, movingRight, cylList);
 
-	        f.add(mainPanel);
-	        f.setSize(450, 300);
-	        f.setLocationRelativeTo(null);
-	        f.setVisible(true);
-	    }
+				LOOK visualizer = new LOOK(result, diskSize);
+				visualizer.startDraw();
+
+			} catch (NumberFormatException ex) {
+				JOptionPane.showMessageDialog(f,
+						"Please enter valid integers for head, disk size, and cylinder sequence.",
+						"Format Error",
+						JOptionPane.ERROR_MESSAGE);
+			}
+			
+		}
+		private void resetFields() {
+			t1.setText("");
+			t2.setText("");
+			t3.setText("");
+			dir.setSelectedIndex(0);
+		}
+		
+		//For SSTF
+		public void startAlgo2() {
+			f.setResizable(false);
+			p1.add(l1);
+			p1.add(t1);
+			p2.add(l2);
+			p2.add(t2);
+			p3.add(l3);
+			p3.add(dir);
+			p4.add(t3);
+			submitPanel.add(b1);
+			submitPanel.add(b2);
+			mainPanel.add(p1);
+			mainPanel.add(p2);
+			if (choice == 1) {
+			mainPanel.add(p3);
+			}
+			mainPanel.add(l4);
+			mainPanel.add(p4);
+			mainPanel.add(submitPanel);
+
+			f.add(mainPanel);
+			f.setSize(450, 300);
+			f.setLocationRelativeTo(null);
+			f.setVisible(true);
+		}
 	}
-	
+
 	public static void main(String[] args) {
 		MainUI app = new MainUI();
 		app.startMainApp();
-
 	}
 }

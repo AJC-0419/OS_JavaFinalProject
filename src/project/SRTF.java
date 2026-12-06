@@ -1,20 +1,8 @@
 package project;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridLayout;
-import java.awt.RenderingHints;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.util.Set;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
@@ -32,139 +20,16 @@ import javax.swing.table.DefaultTableModel;
  * All computation is done by SRTFScheduler; results are shown in SRTFResultFrame.
  * Owner: Karl Johann Trillana
  */
-public class SRTFFrame {
+public class SRTF {
 
-    // Input limits used by the validation
-    private static final int MAX_PID = 9999;
-    private static final int MAX_ARRIVAL = 10000;
-    private static final int MAX_BURST = 1000;
-
-    private JFrame f;
-    private JPanel mainPanel, headerPanel, submitPanel;
-    private JPanel[] rows;
-    private JLabel l1, l2, l3;
-    private JTextField[] pid, at, bt;
-    private JButton b1, bReset;
-    private int n;
     private final CPUSched scheduler;
 
-    public SRTFFrame(int n, CPUSched scheduler) {
-        this.n = n;
+    public SRTF(CPUSched scheduler) {
         this.scheduler = scheduler;
-        f = new JFrame("Process Details - SRTF");
-        mainPanel = new JPanel(new GridLayout(n + 2, 1));
-        headerPanel = new JPanel(new GridLayout(1, 3));
-        submitPanel = new JPanel();
-        l1 = new JLabel("PID", SwingConstants.CENTER);
-        l2 = new JLabel("Arrival Time", SwingConstants.CENTER);
-        l3 = new JLabel("Burst Time", SwingConstants.CENTER);
-        b1 = new JButton("Submit");
-        bReset = new JButton("Reset");
-        rows = new JPanel[n];
-        pid = new JTextField[n];
-        at = new JTextField[n];
-        bt = new JTextField[n];
-        for (int i = 0; i < n; i++) {
-            rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
-            pid[i] = new JTextField(8);
-            at[i] = new JTextField(8);
-            bt[i] = new JTextField(8);
-            rows[i].add(pid[i]);
-            rows[i].add(at[i]);
-            rows[i].add(bt[i]);
-        }
-
-        b1.addActionListener(e -> {
-            List<ProcessInfo> list = readAndValidate();
-            if (list == null) return; // error message already shown
-            ScheduleResult result = scheduler.schedule(list);
-            SRTFResultFrame out = new SRTFResultFrame(result);
-            out.startResult();
-        });
-        bReset.addActionListener(e -> resetFields());
     }
 
-    public void startSRTF() {
-        f.setLocationRelativeTo(null);
-        headerPanel.add(l1);
-        headerPanel.add(l2);
-        headerPanel.add(l3);
-        mainPanel.add(headerPanel);
-        for (int i = 0; i < n; i++) {
-            mainPanel.add(rows[i]);
-        }
-        submitPanel.add(b1);
-        submitPanel.add(bReset);
-        mainPanel.add(submitPanel);
-        f.add(new JScrollPane(mainPanel));
-        f.setSize(450, 400);
-        f.setLocationRelativeTo(null);
-        f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        f.setVisible(true);
-    }
-
-    // ---------------------------------------------------------------- actions
-
-    private void resetFields() {
-        for (int i = 0; i < n; i++) {
-            pid[i].setText("");
-            at[i].setText("");
-            bt[i].setText("");
-        }
-    }
-
-    // ------------------------------------------------------------- validation
-
-    /** Returns the list of processes, or null after showing an error message. */
-    private List<ProcessInfo> readAndValidate() {
-        List<ProcessInfo> list = new ArrayList<>();
-        Set<Integer> usedPids = new HashSet<>();
-
-        for (int i = 0; i < n; i++) {
-            int row = i + 1;
-            String sPid = pid[i].getText().trim();
-            String sAt = at[i].getText().trim();
-            String sBt = bt[i].getText().trim();
-
-            if (sPid.isEmpty() || sAt.isEmpty() || sBt.isEmpty()) {
-                return error("Row " + row + " is incomplete. Fill in PID, Arrival Time and Burst Time.");
-            }
-            Integer p = parseInt(sPid), a = parseInt(sAt), b = parseInt(sBt);
-            if (p == null) return error("Row " + row + ": PID must be a whole number.");
-            if (a == null) return error("Row " + row + ": Arrival Time must be a whole number.");
-            if (b == null) return error("Row " + row + ": Burst Time must be a whole number.");
-
-            if (p < 1 || p > MAX_PID)
-                return error("Row " + row + ": PID must be from 1 to " + MAX_PID + ".");
-            if (a < 0 || a > MAX_ARRIVAL)
-                return error("Row " + row + ": Arrival Time must be from 0 to " + MAX_ARRIVAL + " (no negatives).");
-            if (b < 1 || b > MAX_BURST)
-                return error("Row " + row + ": Burst Time must be from 1 to " + MAX_BURST + ".");
-            if (!usedPids.add(p))
-                return error("Row " + row + ": PID " + p + " is already used. PIDs must be unique.");
-
-            list.add(new ProcessInfo(p, a, b));
-        }
-        return list;
-    }
-
-    private Integer parseInt(String s) {
-        try {
-            return Integer.parseInt(s);
-        } catch (NumberFormatException ex) {
-            return null;
-        }
-    }
-
-    private List<ProcessInfo> error(String message) {
-        JOptionPane.showMessageDialog(f, message, "Invalid", JOptionPane.ERROR_MESSAGE);
-        return null;
-    }
-
-
-
-    public static void main(String[] args) {
-    	SwingUtilities.invokeLater(() -> new SRTFFrame(10, new SRTFScheduler()).startSRTF());
+    public ScheduleResult run(List<ProcessInfo> processes) {
+        return scheduler.schedule(processes);
     }
 }
 
@@ -480,14 +345,9 @@ class ProcessInfo {
     public int getRemainingTime() { return remainingTime; }
     public int getFirstStartTime() { return firstStartTime; }
     public int getCompletionTime() { return completionTime; }
-
     public void setFirstStartTime(int t) { this.firstStartTime = t; }
     public void setCompletionTime(int t) { this.completionTime = t; }
-
-    /** Runs the process for one time unit. */
     public void runOneUnit() { remainingTime--; }
-
-    // Formulas from section 4.3 of the project guide
     public int getTurnaroundTime() { return completionTime - arrivalTime; }
     public int getWaitingTime() { return getTurnaroundTime() - burstTime; }
     public int getResponseTime() { return firstStartTime - arrivalTime; }
