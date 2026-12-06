@@ -178,8 +178,8 @@ public class MainUI {
 		                	SJF.startAlgo1();
 	                	}
 	                	else {
-	                		Algo1 SRTF = new Algo1(n);
-	                		SRTF.startAlgo1();
+	                		SRTFFrame SRTF = new SRTFFrame(n);
+	                		SRTF.startSRTF();
 	                	}
 	                }
 	            } catch (NumberFormatException ex) {
