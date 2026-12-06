@@ -438,6 +438,62 @@ public class MainUI {
 			}
 			
 		}
+		
+		private void runSSTFScheduler() {
+			try {
+				int head = Integer.parseInt(t1.getText().trim());
+				int diskSize = Integer.parseInt(t2.getText().trim());
+				boolean movingRight = "Right".equals(dir.getSelectedItem());
+
+				if (diskSize <= 0 || diskSize > SSTF.MAX_LIMIT || head < 0 || head > SSTF.MAX_LIMIT) {
+					JOptionPane.showMessageDialog(f,
+							"Disk size must be 1 to " + SSTF.MAX_LIMIT + " and head must be 0 to " + SSTF.MAX_LIMIT + ".",
+							"Invalid Input",
+							JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+
+				String[] parts = t3.getText().split(",");
+				List<Integer> cylList = new ArrayList<>();
+				for (String item : parts) {
+					String trimmed = item.trim();
+					if (!trimmed.isEmpty()) {
+						int cyl = Integer.parseInt(trimmed);
+						if (cyl < 0 || cyl >= diskSize) {
+							JOptionPane.showMessageDialog(f,
+									"Cylinder " + cyl + " is out of bounds (0 to " + (diskSize - 1) + ").",
+									"Invalid Cylinder",
+									JOptionPane.ERROR_MESSAGE);
+							return;
+						}
+						cylList.add(cyl);
+					}
+				}
+
+				if (cylList.isEmpty()) {
+					JOptionPane.showMessageDialog(f,
+							"Please enter at least one valid cylinder number.",
+							"Empty Sequence",
+							JOptionPane.WARNING_MESSAGE);
+					return;
+				}else {
+					runSSTFScheduler();
+				}
+
+				DISKSched scheduler = new SSTF(null, diskSize);
+				DiskResult result = scheduler.schedule(head, diskSize, movingRight, cylList);
+
+				SSTF visualizer = new SSTF(result, diskSize);
+				visualizer.startDraw();
+
+			} catch (NumberFormatException ex) {
+				JOptionPane.showMessageDialog(f,
+						"Please enter valid integers for head, disk size, and cylinder sequence.",
+						"Format Error",
+						JOptionPane.ERROR_MESSAGE);
+			}
+		}
+		
 		private void resetFields() {
 			t1.setText("");
 			t2.setText("");
@@ -472,6 +528,9 @@ public class MainUI {
 			f.setVisible(true);
 		}
 	}
+	
+
+	
 
 	public static void main(String[] args) {
 		MainUI app = new MainUI();
