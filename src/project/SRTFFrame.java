@@ -46,10 +46,11 @@ public class SRTFFrame {
     private JTextField[] pid, at, bt;
     private JButton b1, bReset;
     private int n;
-    private final CPUScheduler scheduler = new SRTFScheduler();
+    private final CPUSched scheduler;
 
-    public SRTFFrame(int n) {
+    public SRTFFrame(int n, CPUSched scheduler) {
         this.n = n;
+        this.scheduler = scheduler;
         f = new JFrame("Process Details - SRTF");
         mainPanel = new JPanel(new GridLayout(n + 2, 1));
         headerPanel = new JPanel(new GridLayout(1, 3));
@@ -160,10 +161,10 @@ public class SRTFFrame {
         return null;
     }
 
-    // ------------------------------------------------------- standalone test
+
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new SRTFFrame(10).startSRTF());
+    	SwingUtilities.invokeLater(() -> new SRTFFrame(10, new SRTFScheduler()).startSRTF());
     }
 }
 
@@ -305,7 +306,7 @@ class SRTFResultFrame {
  * The simulation advances one time unit at a time, so every arrival and
  * preemption decision is checked at each unit.
  */
-class SRTFScheduler implements CPUScheduler {
+class SRTFScheduler implements CPUSched {
 
     @Override
     public String getName() {
@@ -393,16 +394,6 @@ class SRTFScheduler implements CPUScheduler {
     }
 }
 
-/**
- * Shared interface for all CPU scheduling modules (SJF, SRTF, ...).
- * Keeps algorithm logic separate from the user interface.
- */
-interface CPUScheduler {
-    String getName();
-
-    /** Computes the schedule. Must not modify the input list. */
-    ScheduleResult schedule(List<ProcessInfo> processes);
-}
 
 /**
  * Output of a CPU scheduler: Gantt chart, per-process results and the averages.

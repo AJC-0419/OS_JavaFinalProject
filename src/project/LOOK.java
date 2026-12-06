@@ -1,9 +1,8 @@
 package project;
+import java.util.List;
 import javax.swing.*;
 import java.awt.*;
 
-import javax.swing.*;
-import java.awt.*;
 
 public class LOOK {
 	 private JFrame f;
@@ -51,3 +50,27 @@ public class LOOK {
 	        }
 	    }
 	}
+/** Output of a disk scheduler: the head's path and the total seek distance. */
+class DiskResult {
+
+    private final List<Integer> path;   // starts at the initial head position
+    private final int totalSeek;
+
+    public DiskResult(List<Integer> path) {
+        this.path = path;
+
+        int total = 0;
+        for (int i = 1; i < path.size(); i++) {
+            total += Math.abs(path.get(i) - path.get(i - 1));
+        }
+        this.totalSeek = total;
+    }
+
+    public List<Integer> getPath() {
+        return path;
+    }
+
+    public int getTotalSeek() {
+        return totalSeek;
+    }
+}

@@ -177,8 +177,9 @@ public class MainUI {
 		                	SJF.startAlgo1();
 	                	}
 	                	else {
-	                		SRTFFrame SRTF = new SRTFFrame(n);
-	                		SRTF.startSRTF();
+	                		CPUSched scheduler = new SRTFScheduler();
+	                	    SRTFFrame SRTF = new SRTFFrame(n, scheduler);
+	                	    SRTF.startSRTF();
 	                	}
 	                }
 	            } catch (NumberFormatException ex) {
