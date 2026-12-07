@@ -385,7 +385,7 @@ public class MainUI {
 	private List<ProcessInfo> parseProcesses(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
 		try {
 			List<ProcessInfo> procList = new ArrayList<>();
-			List<Integer> seenPids = new ArrayList<>();
+			List<String> seenPids = new ArrayList<>();
 
 			for (int i = 0; i < pidFields.length; i++) {
 				int rowNum = i + 1;
@@ -401,34 +401,34 @@ public class MainUI {
 					return null;
 				}
 
-				int p = Integer.parseInt(pText);
 				int a = Integer.parseInt(aText);
 				int b = Integer.parseInt(bText);
 
-				if (p < 1 || a < 0 || b < 1) {
+				if (a < 0 || b < 1) {
 					JOptionPane.showMessageDialog(parent,
-							"Row " + rowNum + ": PID >= 1, Arrival Time >= 0, and Burst Time >= 1.",
+							"Row " + rowNum + ": Arrival Time >= 0 and Burst Time >= 1.",
 							"Invalid Input",
 							JOptionPane.ERROR_MESSAGE);
 					return null;
 				}
 
-				if (seenPids.contains(p)) {
+				String normalizedPid = pText.toUpperCase();
+				if (seenPids.contains(normalizedPid)) {
 					JOptionPane.showMessageDialog(parent,
-							"Row " + rowNum + ": PID " + p + " is already used.",
+							"Row " + rowNum + ": PID " + pText + " is already used.",
 							"Duplicate PID",
 							JOptionPane.ERROR_MESSAGE);
 					return null;
 				}
 
-				seenPids.add(p);
-				procList.add(new ProcessInfo(p, a, b));
+				seenPids.add(normalizedPid);
+				procList.add(new ProcessInfo(pText, a, b));
 			}
 
 			return procList;
 		} catch (NumberFormatException ex) {
 			JOptionPane.showMessageDialog(parent,
-					"Please enter valid whole numbers for PID, Arrival Time, and Burst Time.",
+					"Please enter valid whole numbers for Arrival Time and Burst Time.",
 					"Format Error",
 					JOptionPane.ERROR_MESSAGE);
 			return null;
@@ -444,7 +444,7 @@ public class MainUI {
 		CPUSched scheduler = new SJF();
 		ScheduleResult result = scheduler.schedule(procList);
 
-		SJF out = new SJF(result);
+		SJFUI out = new SJFUI(result);
 		out.startResult();
 	}
 
@@ -457,7 +457,7 @@ public class MainUI {
 		CPUSched scheduler = new SRTF();
 		ScheduleResult result = scheduler.schedule(procList);
 
-		SRTF out = new SRTF(result);
+		SRTFUI out = new SRTFUI(result);
 		out.startResult();
 	}
 
