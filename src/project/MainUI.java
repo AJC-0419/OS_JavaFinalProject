@@ -148,51 +148,57 @@ public class MainUI {
 	}
 
 	public class AlgoPopup {
-		private JFrame f;
-		private JPanel mainPanel, p1, p2;
-		private JLabel l1;
-		private JTextField t1;
-		private JButton b1;
+		 private static JFrame openPopup;  
 
-		public AlgoPopup(int choice) {
-			f = new JFrame("Processes");
-			mainPanel = new JPanel(new GridLayout(2, 1));
-			p1 = new JPanel();
-			p2 = new JPanel();
+		    private JFrame f;
+		    private JPanel mainPanel, p1, p2;
+		    private JLabel l1;
+		    private JTextField t1;
+		    private JButton b1;
 
-			l1 = new JLabel("Number of processes:");
-			t1 = new JTextField(10);
-			b1 = new JButton("Submit");
-			
-			b1.addActionListener(e -> {
-				try {
-					int n = Integer.parseInt(t1.getText().trim());
-					if (n < 4) {
-						JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 4.",
-								"Invalid", JOptionPane.ERROR_MESSAGE);
-					}
-					else if (n > 20) {
-						JOptionPane.showMessageDialog(f, "Invalid! Enter a number not exceeding 20.",
-								"Invalid", JOptionPane.ERROR_MESSAGE);
-					}
-					else {
-						f.dispose();
-						if (choice == 1) {
-							Algo1 SJF = new Algo1(n, choice);
-							SJF.startAlgo1();
-						} else {
-							Algo1 SRTF = new Algo1(n, choice);
-							SRTF.startAlgo1();
-							
-						}
-					}
-				} catch (NumberFormatException ex) {
-					JOptionPane.showMessageDialog(f, "Invalid! Enter a valid number.",
-							"Invalid", JOptionPane.ERROR_MESSAGE);
-				}
-			});
-			t1.addActionListener(e -> b1.doClick());
-		}
+		    public AlgoPopup(int choice) {
+		        if (openPopup != null) {      
+		            openPopup.dispose();
+		        }
+
+		        f = new JFrame("Processes");
+		        openPopup = f;                
+
+		        mainPanel = new JPanel(new GridLayout(2, 1));
+		        p1 = new JPanel();
+		        p2 = new JPanel();
+
+		        l1 = new JLabel("Number of processes:");
+		        t1 = new JTextField(10);
+		        b1 = new JButton("Submit");
+
+		        b1.addActionListener(e -> {
+		            try {
+		                int n = Integer.parseInt(t1.getText().trim());
+		                if (n < 4) {
+		                    JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 4.",
+		                            "Invalid", JOptionPane.ERROR_MESSAGE);
+		                }
+		                else if (n > 20) {
+		                    JOptionPane.showMessageDialog(f, "Invalid! Enter a number not exceeding 20.",
+		                            "Invalid", JOptionPane.ERROR_MESSAGE);
+		                }
+		                else {
+		                    f.dispose();
+		                    if (choice == 1) {
+		                        Algo1 SJF = new Algo1(n, choice);
+		                        SJF.startAlgo1();
+		                    } else {
+		                        Algo1 SRTF = new Algo1(n, choice);
+		                        SRTF.startAlgo1();
+		                    }
+		                }
+		            } catch (NumberFormatException ex) {
+		                JOptionPane.showMessageDialog(f, "Invalid! Enter a valid number.",
+		                        "Invalid", JOptionPane.ERROR_MESSAGE);
+		            }
+		        });
+		    }
 
 
 		public void startAlgoPopup() {
@@ -443,19 +449,27 @@ public class MainUI {
 	}
 
 	public class Algo2 {
-		private JFrame f;
-		private JPanel mainPanel, p1, p2, p3, p4, submitPanel;
-		private JLabel l1, l2, l3, l4;
-		private JTextField t1, t2, t3;
-		private JComboBox<String> dir;
-		private JButton b1, b2;
-		private int choice;
+	    private static JFrame openWindow;   // new: the Algo2 window that is currently showing
 
-		public Algo2(int n) {
-			this.choice = n;
-			String title = (choice == 1) ? "Disk Scheduling - LOOK Algorithm" : "Disk Scheduling - SSTF Algorithm";
-			f = new JFrame(title);
-			mainPanel = new JPanel();
+	    private JFrame f;
+	    private JPanel mainPanel, p1, p2, p3, p4, submitPanel;
+	    private JLabel l1, l2, l3, l4;
+	    private JTextField t1, t2, t3;
+	    private JComboBox<String> dir;
+	    private JButton b1, b2;
+	    private int choice;
+
+	    public Algo2(int n) {
+	        if (openWindow != null) {      
+	            openWindow.dispose();
+	        }
+
+	        this.choice = n;
+	        String title = (choice == 1) ? "Disk Scheduling - LOOK Algorithm" : "Disk Scheduling - SSTF Algorithm";
+	        f = new JFrame(title);
+	        openWindow = f;                
+
+	        mainPanel = new JPanel();
 			mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
 			p1 = new JPanel();
 			p2 = new JPanel();
@@ -600,7 +614,6 @@ public class MainUI {
 			dir.setSelectedIndex(0);
 		}
 		
-		//For SSTF
 		public void startAlgo2() {
 			f.setResizable(false);
 			p1.add(l1);
