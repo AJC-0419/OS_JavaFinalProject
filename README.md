@@ -42,3 +42,7 @@ If a version number is shown (8 or higher), Java is ready.
    2. Type `java -jar ` (with a space at the end).
    3. Drag the `.jar` file from Finder into the Terminal window to paste its file path.
    4. Press Enter.
+
+### Repository Link
+
+https://github.com/AJC-0419/OS_JavaFinalProject.git 
