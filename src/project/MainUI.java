@@ -165,10 +165,15 @@ public class MainUI {
 			b1.addActionListener(e -> {
 				try {
 					int n = Integer.parseInt(t1.getText().trim());
-					if (n < 10) {
-						JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
+					if (n < 4) {
+						JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 4.",
 								"Invalid", JOptionPane.ERROR_MESSAGE);
-					} else {
+					}
+					else if (n > 20) {
+						JOptionPane.showMessageDialog(f, "Invalid! Enter a number not exceeding 20.",
+								"Invalid", JOptionPane.ERROR_MESSAGE);
+					}
+					else {
 						f.dispose();
 						if (choice == 1) {
 							Algo1 SJF = new Algo1(n, choice);
@@ -180,11 +185,12 @@ public class MainUI {
 						}
 					}
 				} catch (NumberFormatException ex) {
-					JOptionPane.showMessageDialog(f, "Invalid! Enter a number of at least 10.",
+					JOptionPane.showMessageDialog(f, "Invalid! Enter a valid number.",
 							"Invalid", JOptionPane.ERROR_MESSAGE);
 				}
 			});
 		}
+
 
 		public void startAlgoPopup() {
 			f.setLocationRelativeTo(null);

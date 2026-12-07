@@ -8,7 +8,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 public class SSTF implements DISKSched {
-	public static final int MAX_LIMIT = 200;
+	public static final int MAX_LIMIT = 500;
     private JFrame j;
     private ChartPanel chart;
     private DiskResult result;
@@ -33,19 +33,25 @@ public class SSTF implements DISKSched {
     public String getName() {
         return "SSTF";
     }
-
     public DiskResult schedule(int head, int diskSize, boolean movingRight, List<Integer> cylList) {
         int maxAllowed = MAX_LIMIT;
         if (diskSize < MAX_LIMIT) {
             maxAllowed = diskSize;
         }
 
+        if (head < 0 || head >= maxAllowed) {
+            throw new IllegalArgumentException("Head position must be from 0 to " + (maxAllowed - 1) + ".");
+        }
+
         List<Integer> remaining = new ArrayList<>();
         for (int i = 0; i < cylList.size(); i++) {
             int cyl = cylList.get(i);
-            if (cyl >= 0 && cyl <= maxAllowed) {
-                remaining.add(cyl);
+
+            if (cyl < 0 || cyl >= maxAllowed) {
+                throw new IllegalArgumentException("Cylinder " + cyl + " is out of range. Allowed range is 0 to " + (maxAllowed - 1) + ".");
             }
+
+            remaining.add(cyl);
         }
 
         List<Integer> path = new ArrayList<>();
@@ -87,7 +93,7 @@ public class SSTF implements DISKSched {
             height = 300;
         }
 
-        j.setResizable(false);
+ 
         j.add(chart);
         j.setSize(920, height);
         j.setLocationRelativeTo(null);
@@ -113,7 +119,9 @@ public class SSTF implements DISKSched {
                 g.drawString("" + i, x - 8, topY - 12);
             }
 
+
             List<Integer> path = result.getPath();
+            List<Integer> steps = result.getStepMoves();
             int startY = 95;
             int rowGap = 32;
 
@@ -129,6 +137,12 @@ public class SSTF implements DISKSched {
 
                     g.setColor(Color.BLUE);
                     g.drawLine(prevX, prevY, x, y);
+
+                    int move = steps.get(i - 1);
+                    g.setColor(Color.DARK_GRAY);
+                    g.setFont(new Font("SansSerif", Font.PLAIN, 11));
+                    g.drawString("+" + move, Math.min(prevX, x) - 28, (prevY + y) / 2);
+                    g.setFont(new Font("SansSerif", Font.PLAIN, 12));
                 }
 
                 if (i == 0) {
@@ -145,7 +159,9 @@ public class SSTF implements DISKSched {
             int bottomY = startY + (path.size() * rowGap) + 15;
             g.setFont(new Font("SansSerif", Font.BOLD, 13));
             g.drawString("Total Seek Distance: " + result.getTotalSeek(), leftMargin, bottomY);
-            g.drawString("Sequence: " + path, leftMargin, bottomY + 20);
+            g.drawString(String.format("Average Seek Distance: %.2f", result.getAvgSeek()), leftMargin, bottomY + 20);
+            g.drawString("Sequence: " + path, leftMargin, bottomY + 40);
+            g.drawString("Step Movements: " + steps, leftMargin, bottomY + 60);
         }
     }
 }

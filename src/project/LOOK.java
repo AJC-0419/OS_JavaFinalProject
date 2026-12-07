@@ -9,7 +9,7 @@ import javax.swing.JPanel;
 
 public class LOOK implements DISKSched {
 
-    public static final int MAX_LIMIT = 200;
+    public static final int MAX_LIMIT = 500;
 
     private JFrame f;
     private ChartPanel chart;
@@ -55,6 +55,10 @@ public class LOOK implements DISKSched {
             maxAllowed = diskSize;
         }
 
+        if (head < 0 || head >= maxAllowed) {
+            throw new IllegalArgumentException("Head position must be from 0 to " + (maxAllowed - 1) + ".");
+        }
+
         List<Integer> path = new ArrayList<>();
         path.add(head);
 
@@ -63,12 +67,15 @@ public class LOOK implements DISKSched {
 
         for (int i = 0; i < cylList.size(); i++) {
             int cyl = cylList.get(i);
-            if (cyl >= 0 && cyl <= maxAllowed) {
-                if (cyl < head) {
-                    smaller.add(cyl);
-                } else if (cyl > head) {
-                    larger.add(cyl);
-                }
+
+            if (cyl < 0 || cyl >= maxAllowed) {
+                throw new IllegalArgumentException("Cylinder " + cyl + " is out of range. Allowed range is 0 to " + (maxAllowed - 1) + ".");
+            }
+
+            if (cyl < head) {
+                smaller.add(cyl);
+            } else if (cyl > head) {
+                larger.add(cyl);
             }
         }
 
@@ -99,13 +106,11 @@ public class LOOK implements DISKSched {
             return;
         }
 
-        int height = 180 + (result.getPath().size() * 35);
-        if (height < 300) {
-            height = 300;
+        int height = 220 + (result.getPath().size() * 35);
+        if (height < 340) {
+            height = 340;
         }
 
-        f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        f.setResizable(false);
         f.add(chart);
         f.setSize(920, height);
         f.setLocationRelativeTo(null);
@@ -132,6 +137,7 @@ public class LOOK implements DISKSched {
             }
 
             List<Integer> path = result.getPath();
+            List<Integer> steps = result.getStepMoves();
             int startY = 95;
             int rowGap = 32;
 
@@ -147,6 +153,12 @@ public class LOOK implements DISKSched {
 
                     g.setColor(Color.BLUE);
                     g.drawLine(prevX, prevY, x, y);
+
+                    int move = steps.get(i - 1);
+                    g.setColor(Color.DARK_GRAY);
+                    g.setFont(new Font("SansSerif", Font.PLAIN, 11));
+                    g.drawString("+" + move, Math.min(prevX, x) - 28, (prevY + y) / 2);
+                    g.setFont(new Font("SansSerif", Font.PLAIN, 12));
                 }
 
                 if (i == 0) {
@@ -163,13 +175,16 @@ public class LOOK implements DISKSched {
             int bottomY = startY + (path.size() * rowGap) + 15;
             g.setFont(new Font("SansSerif", Font.BOLD, 13));
             g.drawString("Total Seek Distance: " + result.getTotalSeek(), leftMargin, bottomY);
-            g.drawString("Sequence: " + path, leftMargin, bottomY + 20);
+            g.drawString(String.format("Average Seek Distance: %.2f", result.getAvgSeek()), leftMargin, bottomY + 20);
+            g.drawString("Sequence: " + path, leftMargin, bottomY + 40);
+            g.drawString("Step Movements: " + steps, leftMargin, bottomY + 60);
         }
     }
 }
+
 class DiskResult {
 
-	private final List<Integer> path;
+    private final List<Integer> path;
     private final List<Integer> headStep;
     private final int totalSeek;
     private final double avgSeek;
@@ -211,5 +226,5 @@ class DiskResult {
     public double getAvgSeek() {
         return avgSeek;
     }
-    
+
 }
