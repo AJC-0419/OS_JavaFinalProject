@@ -220,153 +220,166 @@ public class MainUI {
 	}
 
 	public class Algo1 {
-		private JFrame f;
-		private JPanel mainPanel, headerPanel, submitPanel;
-		private JPanel[] rows;
-		private JLabel l1, l2, l3;
-		private JTextField[] pid, at, bt;
-		private JButton b1, b2;
-		private int n;
-		private int choice;
+	    private JFrame f;
+	    private JPanel mainPanel, headerPanel, submitPanel;
+	    private JPanel[] rows;
+	    private JLabel l1, l2, l3;
+	    private JTextField[] pid, at, bt;
+	    private JButton b1, b2, b3;   
+	    private int n;
+	    private int choice;
 
-		public Algo1(int n, int choice) {
-			this.n = n;
-			this.choice = choice;
-			String title = (choice == 1) ? "Process Details - SJF" : "Process Details - SRTF";
-			f = new JFrame(title);
-			mainPanel = new JPanel(new GridLayout(n + 2, 1));
-			headerPanel = new JPanel(new GridLayout(1, 3));
-			submitPanel = new JPanel();
+	    public Algo1(int n, int choice) {
+	        this.n = n;
+	        this.choice = choice;
+	        String title = (choice == 1) ? "Process Details - SJF" : "Process Details - SRTF";
+	        f = new JFrame(title);
+	        mainPanel = new JPanel(new GridLayout(n + 2, 1));
+	        headerPanel = new JPanel(new GridLayout(1, 3));
+	        submitPanel = new JPanel();
 
-			l1 = new JLabel("PID", SwingConstants.CENTER);
-			l2 = new JLabel("Arrival Time", SwingConstants.CENTER);
-			l3 = new JLabel("Burst Time", SwingConstants.CENTER);
-			b1 = new JButton("Submit");
-			b2 = new JButton("Reset"); 
+	        l1 = new JLabel("PID", SwingConstants.CENTER);
+	        l2 = new JLabel("Arrival Time", SwingConstants.CENTER);
+	        l3 = new JLabel("Burst Time", SwingConstants.CENTER);
+	        b1 = new JButton("Submit");
+	        b2 = new JButton("Reset");
+	        b3 = new JButton("Load Sample Data");  
 
-			rows = new JPanel[n];
-			pid = new JTextField[n];
-			at = new JTextField[n];
-			bt = new JTextField[n];
-			JTextField[][] grid = new JTextField[n][3];
+	        rows = new JPanel[n];
+	        pid = new JTextField[n];
+	        at = new JTextField[n];
+	        bt = new JTextField[n];
+	        JTextField[][] grid = new JTextField[n][3];
 
-			for (int i = 0; i < n; i++) {
-				rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
-				pid[i] = new JTextField(8);
-				at[i] = new JTextField(8);
-				bt[i] = new JTextField(8);
+	        for (int i = 0; i < n; i++) {
+	            rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
+	            pid[i] = new JTextField(8);
+	            at[i] = new JTextField(8);
+	            bt[i] = new JTextField(8);
 
-				grid[i][0] = pid[i];
-				grid[i][1] = at[i];
-				grid[i][2] = bt[i];
+	            grid[i][0] = pid[i];
+	            grid[i][1] = at[i];
+	            grid[i][2] = bt[i];
 
-				rows[i].add(pid[i]);
-				rows[i].add(at[i]);
-				rows[i].add(bt[i]);
-			}
+	            rows[i].add(pid[i]);
+	            rows[i].add(at[i]);
+	            rows[i].add(bt[i]);
+	        }
 
-			setupNavigation(grid);
+	        setupNavigation(grid);
 
-			b1.addActionListener(e -> {
-				if (choice == 1) {
-					runSJFScheduler(pid, at, bt, f);
-				} else {
-					runSRTFScheduler(pid, at, bt, f);
-				}
-			});
-			b2.addActionListener(e -> resetFields());
-		}
+	        b1.addActionListener(e -> {
+	            if (choice == 1) {
+	                runSJFScheduler(pid, at, bt, f);
+	            } else {
+	                runSRTFScheduler(pid, at, bt, f);
+	            }
+	        });
+	        b2.addActionListener(e -> resetFields());
+	        b3.addActionListener(e -> loadSampleData());
+	    }
 
-		private void focusCell(JTextField[][] grid, int r, int c) {
-			JTextField target = grid[r][c];
-			target.requestFocusInWindow();
-			target.selectAll();
-			target.scrollRectToVisible(new Rectangle(0, 0, target.getWidth(), target.getHeight()));
-		}
+	    private void focusCell(JTextField[][] grid, int r, int c) {
+	        JTextField target = grid[r][c];
+	        target.requestFocusInWindow();
+	        target.selectAll();
+	        target.scrollRectToVisible(new Rectangle(0, 0, target.getWidth(), target.getHeight()));
+	    }
 
-		private void setupNavigation(JTextField[][] grid) {
-			for (int r = 0; r < n; r++) {
-				for (int c = 0; c < 3; c++) {
-					final int row = r;
-					final int col = c;
-					JTextField field = grid[row][col];
+	    private void setupNavigation(JTextField[][] grid) {
+	        for (int r = 0; r < n; r++) {
+	            for (int c = 0; c < 3; c++) {
+	                final int row = r;
+	                final int col = c;
+	                JTextField field = grid[row][col];
 
-					field.addKeyListener(new KeyAdapter() {
-						@Override
-						public void keyPressed(KeyEvent e) {
-							int code = e.getKeyCode();
-							String text = field.getText();
-							boolean allSelected = !text.isEmpty()
-									&& field.getSelectionStart() == 0
-									&& field.getSelectionEnd() == text.length();
+	                field.addKeyListener(new KeyAdapter() {
+	                    @Override
+	                    public void keyPressed(KeyEvent e) {
+	                        int code = e.getKeyCode();
+	                        String text = field.getText();
+	                        boolean allSelected = !text.isEmpty()
+	                                && field.getSelectionStart() == 0
+	                                && field.getSelectionEnd() == text.length();
 
-							if (code == KeyEvent.VK_ENTER) {
-								e.consume();
-								if (col < 2) {
-									focusCell(grid, row, col + 1);
-								} else if (row < n - 1) {
-									focusCell(grid, row + 1, 0);
-								} else {
-									b1.doClick();
-								}
-							} else if (code == KeyEvent.VK_RIGHT
-									&& (allSelected || field.getCaretPosition() == text.length())) {
-								e.consume();
-								if (col < 2) {
-									focusCell(grid, row, col + 1);
-								} else if (row < n - 1) {
-									focusCell(grid, row + 1, 0);
-								}
-							} else if (code == KeyEvent.VK_LEFT
-									&& (allSelected || field.getCaretPosition() == 0)) {
-								e.consume();
-								if (col > 0) {
-									focusCell(grid, row, col - 1);
-								} else if (row > 0) {
-									focusCell(grid, row - 1, 2);
-								}
-							} else if (code == KeyEvent.VK_DOWN && row < n - 1) {
-								e.consume();
-								focusCell(grid, row + 1, col);
-							} else if (code == KeyEvent.VK_UP && row > 0) {
-								e.consume();
-								focusCell(grid, row - 1, col);
-							}
-						}
-					});
-				}
-			}
-		}
+	                        if (code == KeyEvent.VK_ENTER) {
+	                            e.consume();
+	                            if (col < 2) {
+	                                focusCell(grid, row, col + 1);
+	                            } else if (row < n - 1) {
+	                                focusCell(grid, row + 1, 0);
+	                            } else {
+	                                b1.doClick();
+	                            }
+	                        } else if (code == KeyEvent.VK_RIGHT
+	                                && (allSelected || field.getCaretPosition() == text.length())) {
+	                            e.consume();
+	                            if (col < 2) {
+	                                focusCell(grid, row, col + 1);
+	                            } else if (row < n - 1) {
+	                                focusCell(grid, row + 1, 0);
+	                            }
+	                        } else if (code == KeyEvent.VK_LEFT
+	                                && (allSelected || field.getCaretPosition() == 0)) {
+	                            e.consume();
+	                            if (col > 0) {
+	                                focusCell(grid, row, col - 1);
+	                            } else if (row > 0) {
+	                                focusCell(grid, row - 1, 2);
+	                            }
+	                        } else if (code == KeyEvent.VK_DOWN && row < n - 1) {
+	                            e.consume();
+	                            focusCell(grid, row + 1, col);
+	                        } else if (code == KeyEvent.VK_UP && row > 0) {
+	                            e.consume();
+	                            focusCell(grid, row - 1, col);
+	                        }
+	                    }
+	                });
+	            }
+	        }
+	    }
 
-		private void resetFields() {
-			for (int i = 0; i < n; i++) {
-				pid[i].setText("");
-				at[i].setText("");
-				bt[i].setText("");
-			}
-		}
+	    private void resetFields() {
+	        for (int i = 0; i < n; i++) {
+	            pid[i].setText("");
+	            at[i].setText("");
+	            bt[i].setText("");
+	        }
+	    }
 
-		public void startAlgo1() {
-			f.setLocationRelativeTo(null);
-			headerPanel.add(l1);
-			headerPanel.add(l2);
-			headerPanel.add(l3);
-			mainPanel.add(headerPanel);
+	    private void loadSampleData() {
+	        for (int i = 0; i < n && i < SampleData.PID.length; i++) {
+	            pid[i].setText("" + SampleData.PID[i]);
+	            at[i].setText("" + SampleData.AT[i]);
+	            bt[i].setText("" + SampleData.BT[i]);
+	        }
+	    }
 
-			for (int i = 0; i < n; i++) {
-				mainPanel.add(rows[i]);
-			}
+	    public void startAlgo1() {
+	        f.setLocationRelativeTo(null);
+	        headerPanel.add(l1);
+	        headerPanel.add(l2);
+	        headerPanel.add(l3);
+	        mainPanel.add(headerPanel);
 
-			submitPanel.add(b1);
-			submitPanel.add(b2);
-			mainPanel.add(submitPanel);
+	        for (int i = 0; i < n; i++) {
+	            mainPanel.add(rows[i]);
+	        }
 
-			f.add(new JScrollPane(mainPanel));
-			f.setSize(400, 400);
-			f.setLocationRelativeTo(null);
-			f.setVisible(true);
-			pid[0].requestFocusInWindow();
-		}
+	        submitPanel.add(b1);
+	        submitPanel.add(b2);
+	        if (n == 5) {
+	        	submitPanel.add(b3);   
+	        }       
+	        mainPanel.add(submitPanel);
+
+	        f.add(new JScrollPane(mainPanel));
+	        f.setSize(400, 400);
+	        f.setLocationRelativeTo(null);
+	        f.setVisible(true);
+	        pid[0].requestFocusInWindow();
+	    }
 	}
 
 	private List<ProcessInfo> parseProcesses(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
@@ -449,57 +462,58 @@ public class MainUI {
 	}
 
 	public class Algo2 {
-	    private static JFrame openWindow;   // new: the Algo2 window that is currently showing
+	    private static JFrame openWindow;
 
 	    private JFrame f;
 	    private JPanel mainPanel, p1, p2, p3, p4, submitPanel;
 	    private JLabel l1, l2, l3, l4;
 	    private JTextField t1, t2, t3;
 	    private JComboBox<String> dir;
-	    private JButton b1, b2;
+	    private JButton b1, b2, b3;  
 	    private int choice;
 
 	    public Algo2(int n) {
-	        if (openWindow != null) {      
+	        if (openWindow != null) {
 	            openWindow.dispose();
 	        }
 
 	        this.choice = n;
 	        String title = (choice == 1) ? "Disk Scheduling - LOOK Algorithm" : "Disk Scheduling - SSTF Algorithm";
 	        f = new JFrame(title);
-	        openWindow = f;                
+	        openWindow = f;
 
 	        mainPanel = new JPanel();
-			mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
-			p1 = new JPanel();
-			p2 = new JPanel();
-			p3 = new JPanel();
-			p4 = new JPanel();
-			submitPanel = new JPanel();
-			l1 = new JLabel("Initial head position:");
-			l2 = new JLabel("Disk size (cylinders):");
-			l3 = new JLabel("Initial direction:");
-			l4 = new JLabel("Cylinder Sequence (Comma-separated):");
-			l4.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+	        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+	        p1 = new JPanel();
+	        p2 = new JPanel();
+	        p3 = new JPanel();
+	        p4 = new JPanel();
+	        submitPanel = new JPanel();
+	        l1 = new JLabel("Initial head position:");
+	        l2 = new JLabel("Disk size (cylinders):");
+	        l3 = new JLabel("Initial direction:");
+	        l4 = new JLabel("Cylinder Sequence (Comma-separated):");
+	        l4.setAlignmentX(JComponent.CENTER_ALIGNMENT);
 
-			t1 = new JTextField(8);
-			t2 = new JTextField(8);
-			t3 = new JTextField(25);
-			dir = new JComboBox<>(new String[]{"Left", "Right"});
-			b1 = new JButton("Submit");
-			b2 = new JButton("Reset"); 
+	        t1 = new JTextField(8);
+	        t2 = new JTextField(8);
+	        t3 = new JTextField(25);
+	        dir = new JComboBox<>(new String[]{"Left", "Right"});
+	        b1 = new JButton("Submit");
+	        b2 = new JButton("Reset");
+	        b3 = new JButton("Load Sample Data");   
 
-			b1.addActionListener(e -> {
-				if (choice == 1) {
-					runLookScheduler();
-				}
-				else {
-					runSSTFScheduler();
-				}
-			});
-			b2.addActionListener(e -> resetFields());
-		}
-
+	        b1.addActionListener(e -> {
+	            if (choice == 1) {
+	                runLookScheduler();
+	            }
+	            else {
+	                runSSTFScheduler();
+	            }
+	        });
+	        b2.addActionListener(e -> resetFields());
+	        b3.addActionListener(e -> loadSampleData());  
+	    }
 		private void runLookScheduler() {
 			try {
 				int head = Integer.parseInt(t1.getText().trim());
@@ -607,43 +621,47 @@ public class MainUI {
 			}
 		}
 		
-		private void resetFields() {
-			t1.setText("");
-			t2.setText("");
-			t3.setText("");
-			dir.setSelectedIndex(0);
+		  private void resetFields() {
+		        t1.setText("");
+		        t2.setText("");
+		        t3.setText("");
+		        dir.setSelectedIndex(0);
+		    }
+
+		  private void loadSampleData() {
+		        t1.setText(SampleData.HEAD);
+		        t2.setText(SampleData.DISK_SIZE);
+		        t3.setText(SampleData.QUEUE);
+		    }
+
+		    public void startAlgo2() {
+		        f.setResizable(false);
+		        p1.add(l1);
+		        p1.add(t1);
+		        p2.add(l2);
+		        p2.add(t2);
+		        p3.add(l3);
+		        p3.add(dir);
+		        p4.add(t3);
+		        submitPanel.add(b1);
+		        submitPanel.add(b2);
+		        submitPanel.add(b3);  
+		        mainPanel.add(p1);
+		        mainPanel.add(p2);
+		        if (choice == 1) {
+		            mainPanel.add(p3);
+		        }
+		        mainPanel.add(l4);
+		        mainPanel.add(p4);
+		        mainPanel.add(submitPanel);
+
+		        f.add(mainPanel);
+		        f.setSize(450, 300);
+		        f.setLocationRelativeTo(null);
+		        f.setVisible(true);
+		    }
 		}
-		
-		public void startAlgo2() {
-			f.setResizable(false);
-			p1.add(l1);
-			p1.add(t1);
-			p2.add(l2);
-			p2.add(t2);
-			p3.add(l3);
-			p3.add(dir);
-			p4.add(t3);
-			submitPanel.add(b1);
-			submitPanel.add(b2);
-			mainPanel.add(p1);
-			mainPanel.add(p2);
-			if (choice == 1) {
-			mainPanel.add(p3);
-			}
-			mainPanel.add(l4);
-			mainPanel.add(p4);
-			mainPanel.add(submitPanel);
-
-			f.add(mainPanel);
-			f.setSize(450, 300);
-			f.setLocationRelativeTo(null);
-			f.setVisible(true);
-		}
-	}
 	
-
-	
-
 	public static void main(String[] args) {
 		MainUI app = new MainUI();
 		app.startMainApp();
