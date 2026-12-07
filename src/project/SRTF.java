@@ -1,44 +1,28 @@
 package project;
 
-import java.awt.*;
-import java.util.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.util.ArrayList;
 import java.util.List;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.table.DefaultTableModel;
 
-/*
- * SRTF module - all SRTF classes combined in one file (MainUI is separate).
- * Classes in this file:
- *   SRTFFrame, SRTFResultFrame, SRTFScheduler, CPUScheduler,
- *   ScheduleResult, ProcessInfo, GanttBlock, SRTFTest
- * Only SRTFFrame is public because Java allows one public class per file.
- */
+public class SRTF implements CPUSched {
 
-/**
- * Input screen of the SRTF module. Uses the same layout as Algo1 in MainUI
- * (header row, one row of text fields per process, submit panel, scroll pane).
- * All computation is done by SRTFScheduler; results are shown in SRTFResultFrame.
- * Owner: Karl Johann Trillana
- */
-public class SRTF {
-
-    private final CPUSched scheduler;
-
-    public SRTF(CPUSched scheduler) {
-        this.scheduler = scheduler;
-    }
-
-    public ScheduleResult run(List<ProcessInfo> processes) {
-        return scheduler.schedule(processes);
-    }
-}
-
-/**
- * Output screen of the SRTF module: Gantt chart on a time scale (with idle),
- * per-process table, averages, CPU utilization and throughput.
- * Owner: Karl Johann Trillana
- */
-class SRTFResultFrame {
     private JFrame f;
     private JPanel buttonPanel;
     private GanttPanel ganttPanel;
@@ -48,15 +32,20 @@ class SRTFResultFrame {
     private JButton close;
     private ScheduleResult result;
 
-    public SRTFResultFrame(ScheduleResult result) {
+    public SRTF() {
+    }
+
+    public SRTF(ScheduleResult result) {
         this.result = result;
         f = new JFrame("SRTF Results");
         buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        ganttPanel = new GanttPanel(result.getGantt(), result.getTotalTime());
+        ganttPanel = new GanttPanel(result.getGantt());
         resultModel = new DefaultTableModel(
                 new String[]{"PID", "Arrival", "Burst", "Completion", "Turnaround", "Waiting", "Response"}, 0) {
             @Override
-            public boolean isCellEditable(int r, int c) { return false; }
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
         };
         resultTable = new JTable(resultModel);
         resultTable.setRowHeight(22);
@@ -66,7 +55,97 @@ class SRTFResultFrame {
         close.addActionListener(e -> f.dispose());
     }
 
+    @Override
+    public String getName() {
+        return "Shortest Remaining Time First (SRTF)";
+    }
+
+    @Override
+    public ScheduleResult schedule(List<ProcessInfo> input) {
+        List<ProcessInfo> procs = new ArrayList<>();
+        for (ProcessInfo p : input) {
+            procs.add(p.copy());
+        }
+
+        List<GanttBlock> gantt = new ArrayList<>();
+        int total = procs.size();
+        int finished = 0;
+        int time = 0;
+        ProcessInfo running = null;
+
+        while (finished < total) {
+            ProcessInfo best = pickShortest(procs, time);
+
+            if (best == null) {
+                running = null;
+                addToGantt(gantt, GanttBlock.IDLE, time);
+                time++;
+                continue;
+            }
+
+            if (running != null && running.getRemainingTime() > 0
+                    && best.getRemainingTime() >= running.getRemainingTime()) {
+                best = running;
+            }
+            running = best;
+
+            if (running.getFirstStartTime() < 0) {
+                running.setFirstStartTime(time);
+            }
+
+            running.runOneUnit();
+            addToGantt(gantt, running.getPid(), time);
+            time++;
+
+            if (running.getRemainingTime() == 0) {
+                running.setCompletionTime(time);
+                finished++;
+                running = null;
+            }
+        }
+
+        return new ScheduleResult(procs, gantt);
+    }
+
+    private ProcessInfo pickShortest(List<ProcessInfo> procs, int time) {
+        ProcessInfo best = null;
+        for (ProcessInfo p : procs) {
+            if (p.getArrivalTime() > time || p.getRemainingTime() == 0) {
+                continue;
+            }
+            if (best == null || isBetter(p, best)) {
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    private boolean isBetter(ProcessInfo a, ProcessInfo b) {
+        if (a.getRemainingTime() != b.getRemainingTime()) {
+            return a.getRemainingTime() < b.getRemainingTime();
+        }
+        if (a.getArrivalTime() != b.getArrivalTime()) {
+            return a.getArrivalTime() < b.getArrivalTime();
+        }
+        return a.getPid() < b.getPid();
+    }
+
+    private void addToGantt(List<GanttBlock> gantt, int pid, int time) {
+        if (!gantt.isEmpty()) {
+            GanttBlock last = gantt.get(gantt.size() - 1);
+            if (last.getPid() == pid && last.getEnd() == time) {
+                last.setEnd(time + 1);
+                return;
+            }
+        }
+        gantt.add(new GanttBlock(pid, time, time + 1));
+    }
+
     public void startResult() {
+        if (f == null || result == null) {
+            return;
+        }
+
         List<ProcessInfo> sorted = new ArrayList<>(result.getProcesses());
         sorted.sort((a, b) -> Integer.compare(a.getPid(), b.getPid()));
         for (ProcessInfo p : sorted) {
@@ -75,6 +154,7 @@ class SRTFResultFrame {
                 p.getTurnaroundTime(), p.getWaitingTime(), p.getResponseTime()
             });
         }
+
         summary.setText(String.format(
             "<html>Average Waiting Time: <b>%.2f</b> &nbsp;|&nbsp; Average Turnaround Time: <b>%.2f</b>"
             + " &nbsp;|&nbsp; Average Response Time: <b>%.2f</b><br>"
@@ -107,169 +187,66 @@ class SRTFResultFrame {
         f.setVisible(true);
     }
 
-    /** Draws the Gantt chart on a time scale, including idle intervals. */
-    private static class GanttPanel extends JPanel {
-        private static final int UNIT = 30;   // pixels per time unit
+    private class GanttPanel extends JPanel {
+        private static final int CELL_W = 65;
         private static final int MARGIN = 20;
         private static final int BAR_Y = 15;
         private static final int BAR_H = 45;
 
         private final List<GanttBlock> blocks;
 
-        GanttPanel(List<GanttBlock> blocks, int totalTime) {
+        GanttPanel(List<GanttBlock> blocks) {
             this.blocks = blocks;
-            setPreferredSize(new Dimension(MARGIN * 2 + totalTime * UNIT, 90));
+            int count = blocks == null ? 0 : blocks.size();
+            setPreferredSize(new Dimension(MARGIN * 2 + count * CELL_W, 90));
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (blocks == null || blocks.isEmpty()) return;
+            if (blocks == null || blocks.isEmpty()) {
+                return;
+            }
 
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
             FontMetrics fm = g2.getFontMetrics();
 
-            for (GanttBlock b : blocks) {
-                int x = MARGIN + b.getStart() * UNIT;
-                int w = (b.getEnd() - b.getStart()) * UNIT;
+            for (int i = 0; i < blocks.size(); i++) {
+                GanttBlock b = blocks.get(i);
+                int x = MARGIN + i * CELL_W;
 
                 g2.setColor(b.isIdle() ? new Color(215, 215, 215)
                         : Color.getHSBColor((b.getPid() * 0.137f) % 1f, 0.35f, 0.97f));
-                g2.fillRect(x, BAR_Y, w, BAR_H);
+                g2.fillRect(x, BAR_Y, CELL_W, BAR_H);
                 g2.setColor(Color.BLACK);
-                g2.drawRect(x, BAR_Y, w, BAR_H);
+                g2.drawRect(x, BAR_Y, CELL_W, BAR_H);
 
                 String label = b.isIdle() ? "Idle" : "P" + b.getPid();
-                if (fm.stringWidth(label) < w - 2) {
-                    g2.drawString(label, x + (w - fm.stringWidth(label)) / 2,
-                            BAR_Y + (BAR_H + fm.getAscent()) / 2 - 2);
-                }
-                String t = String.valueOf(b.getStart());
-                g2.drawString(t, x - fm.stringWidth(t) / 2, BAR_Y + BAR_H + 16);
+                g2.drawString(label, x + (CELL_W - fm.stringWidth(label)) / 2,
+                        BAR_Y + (BAR_H + fm.getAscent()) / 2 - 2);
+
+                String startMark = String.valueOf(b.getStart());
+                g2.drawString(startMark, x - fm.stringWidth(startMark) / 2, BAR_Y + BAR_H + 16);
             }
+
             GanttBlock last = blocks.get(blocks.size() - 1);
             String endMark = String.valueOf(last.getEnd());
-            int endX = MARGIN + last.getEnd() * UNIT;
+            int endX = MARGIN + blocks.size() * CELL_W;
             g2.drawString(endMark, endX - fm.stringWidth(endMark) / 2, BAR_Y + BAR_H + 16);
         }
     }
 }
 
-/**
- * Shortest Remaining Time First (SRTF) - preemptive CPU scheduling.
- * Owner: Karl Johann Trillana
- *
- * Conventions (project guide, section 4.3):
- *  - time starts at 0 in whole units; context switch time is 0
- *  - if no process is ready, the CPU is idle and the idle interval is recorded
- *  - SRTF preempts only if a process has STRICTLY less remaining time
- *    than the running process
- *  - ties (remaining time): earlier arrival first, then lower PID
- *
- * The simulation advances one time unit at a time, so every arrival and
- * preemption decision is checked at each unit.
- */
-class SRTFScheduler implements CPUSched {
-
-    @Override
-    public String getName() {
-        return "Shortest Remaining Time First (SRTF)";
-    }
-
-    @Override
-    public ScheduleResult schedule(List<ProcessInfo> input) {
-        // Work on copies so the caller's data stays untouched
-        List<ProcessInfo> procs = new ArrayList<>();
-        for (ProcessInfo p : input) procs.add(p.copy());
-
-        List<GanttBlock> gantt = new ArrayList<>();
-        int total = procs.size();
-        int finished = 0;
-        int time = 0;
-        ProcessInfo running = null;
-
-        while (finished < total) {
-            ProcessInfo best = pickShortest(procs, time);
-
-            if (best == null) {
-                // Nothing has arrived yet (or all arrived ones are done): CPU idle
-                running = null;
-                addToGantt(gantt, GanttBlock.IDLE, time);
-                time++;
-                continue;
-            }
-
-            // Keep the running process unless the candidate is strictly shorter
-            if (running != null && running.getRemainingTime() > 0
-                    && best.getRemainingTime() >= running.getRemainingTime()) {
-                best = running;
-            }
-            running = best;
-
-            if (running.getFirstStartTime() < 0) {
-                running.setFirstStartTime(time); // used for response time
-            }
-
-            running.runOneUnit();
-            addToGantt(gantt, running.getPid(), time);
-            time++;
-
-            if (running.getRemainingTime() == 0) {
-                running.setCompletionTime(time);
-                finished++;
-                running = null;
-            }
-        }
-        return new ScheduleResult(procs, gantt);
-    }
-
-    /**
-     * Among arrived, unfinished processes returns the one with the least
-     * remaining time (tie: earlier arrival, then lower PID). Null if none.
-     */
-    private ProcessInfo pickShortest(List<ProcessInfo> procs, int time) {
-        ProcessInfo best = null;
-        for (ProcessInfo p : procs) {
-            if (p.getArrivalTime() > time || p.getRemainingTime() == 0) continue;
-            if (best == null || isBetter(p, best)) best = p;
-        }
-        return best;
-    }
-
-    private boolean isBetter(ProcessInfo a, ProcessInfo b) {
-        if (a.getRemainingTime() != b.getRemainingTime())
-            return a.getRemainingTime() < b.getRemainingTime();
-        if (a.getArrivalTime() != b.getArrivalTime())
-            return a.getArrivalTime() < b.getArrivalTime();
-        return a.getPid() < b.getPid();
-    }
-
-    /** Adds one time unit to the Gantt chart, merging with the previous block if same. */
-    private void addToGantt(List<GanttBlock> gantt, int pid, int time) {
-        if (!gantt.isEmpty()) {
-            GanttBlock last = gantt.get(gantt.size() - 1);
-            if (last.getPid() == pid && last.getEnd() == time) {
-                last.setEnd(time + 1);
-                return;
-            }
-        }
-        gantt.add(new GanttBlock(pid, time, time + 1));
-    }
-}
-
-
-/**
- * Output of a CPU scheduler: Gantt chart, per-process results and the averages.
- * Owner: Karl Johann Trillana (SRTF module)
- */
 class ScheduleResult {
     private final List<ProcessInfo> processes;
     private final List<GanttBlock> gantt;
     private final int totalTime;
     private final int busyTime;
-    private final double avgWaiting, avgTurnaround, avgResponse;
+    private final double avgWaiting;
+    private final double avgTurnaround;
+    private final double avgResponse;
 
     public ScheduleResult(List<ProcessInfo> processes, List<GanttBlock> gantt) {
         this.processes = processes;
@@ -279,46 +256,65 @@ class ScheduleResult {
         int busy = 0;
         for (GanttBlock b : gantt) {
             total = Math.max(total, b.getEnd());
-            if (!b.isIdle()) busy += b.getEnd() - b.getStart();
+            if (!b.isIdle()) {
+                busy += b.getEnd() - b.getStart();
+            }
         }
         this.totalTime = total;
         this.busyTime = busy;
 
-        double w = 0, t = 0, r = 0;
+        double waitingSum = 0;
+        double turnaroundSum = 0;
+        double responseSum = 0;
         for (ProcessInfo p : processes) {
-            w += p.getWaitingTime();
-            t += p.getTurnaroundTime();
-            r += p.getResponseTime();
+            waitingSum += p.getWaitingTime();
+            turnaroundSum += p.getTurnaroundTime();
+            responseSum += p.getResponseTime();
         }
+
         int n = processes.size();
-        this.avgWaiting = n == 0 ? 0 : w / n;
-        this.avgTurnaround = n == 0 ? 0 : t / n;
-        this.avgResponse = n == 0 ? 0 : r / n;
+        this.avgWaiting = n == 0 ? 0 : waitingSum / n;
+        this.avgTurnaround = n == 0 ? 0 : turnaroundSum / n;
+        this.avgResponse = n == 0 ? 0 : responseSum / n;
     }
 
-    public List<ProcessInfo> getProcesses() { return processes; }
-    public List<GanttBlock> getGantt() { return gantt; }
-    public int getTotalTime() { return totalTime; }
-    public int getBusyTime() { return busyTime; }
-    public double getAvgWaiting() { return avgWaiting; }
-    public double getAvgTurnaround() { return avgTurnaround; }
-    public double getAvgResponse() { return avgResponse; }
+    public List<ProcessInfo> getProcesses() {
+        return processes;
+    }
 
-    /** Utilization = busy time / total time x 100 */
+    public List<GanttBlock> getGantt() {
+        return gantt;
+    }
+
+    public int getTotalTime() {
+        return totalTime;
+    }
+
+    public int getBusyTime() {
+        return busyTime;
+    }
+
+    public double getAvgWaiting() {
+        return avgWaiting;
+    }
+
+    public double getAvgTurnaround() {
+        return avgTurnaround;
+    }
+
+    public double getAvgResponse() {
+        return avgResponse;
+    }
+
     public double getCpuUtilization() {
         return totalTime == 0 ? 0 : (busyTime * 100.0) / totalTime;
     }
 
-    /** Throughput = processes / total time */
     public double getThroughput() {
         return totalTime == 0 ? 0 : (double) processes.size() / totalTime;
     }
 }
 
-/**
- * Holds the input values and the computed results of one process.
- * Owner: Karl Johann Trillana (SRTF module)
- */
 class ProcessInfo {
     private final int pid;
     private final int arrivalTime;
@@ -334,29 +330,59 @@ class ProcessInfo {
         this.remainingTime = burstTime;
     }
 
-    /** Fresh copy so a scheduler never changes the caller's data. */
     public ProcessInfo copy() {
         return new ProcessInfo(pid, arrivalTime, burstTime);
     }
 
-    public int getPid() { return pid; }
-    public int getArrivalTime() { return arrivalTime; }
-    public int getBurstTime() { return burstTime; }
-    public int getRemainingTime() { return remainingTime; }
-    public int getFirstStartTime() { return firstStartTime; }
-    public int getCompletionTime() { return completionTime; }
-    public void setFirstStartTime(int t) { this.firstStartTime = t; }
-    public void setCompletionTime(int t) { this.completionTime = t; }
-    public void runOneUnit() { remainingTime--; }
-    public int getTurnaroundTime() { return completionTime - arrivalTime; }
-    public int getWaitingTime() { return getTurnaroundTime() - burstTime; }
-    public int getResponseTime() { return firstStartTime - arrivalTime; }
+    public int getPid() {
+        return pid;
+    }
+
+    public int getArrivalTime() {
+        return arrivalTime;
+    }
+
+    public int getBurstTime() {
+        return burstTime;
+    }
+
+    public int getRemainingTime() {
+        return remainingTime;
+    }
+
+    public int getFirstStartTime() {
+        return firstStartTime;
+    }
+
+    public int getCompletionTime() {
+        return completionTime;
+    }
+
+    public void setFirstStartTime(int t) {
+        this.firstStartTime = t;
+    }
+
+    public void setCompletionTime(int t) {
+        this.completionTime = t;
+    }
+
+    public void runOneUnit() {
+        remainingTime--;
+    }
+
+    public int getTurnaroundTime() {
+        return completionTime - arrivalTime;
+    }
+
+    public int getWaitingTime() {
+        return getTurnaroundTime() - burstTime;
+    }
+
+    public int getResponseTime() {
+        return firstStartTime - arrivalTime;
+    }
 }
 
-/**
- * One slice of the Gantt chart: a process (or idle) running from start to end.
- * Owner: Karl Johann Trillana (SRTF module)
- */
 class GanttBlock {
     public static final int IDLE = -1;
 
@@ -370,32 +396,23 @@ class GanttBlock {
         this.end = end;
     }
 
-    public int getPid() { return pid; }
-    public int getStart() { return start; }
-    public int getEnd() { return end; }
-    public void setEnd(int end) { this.end = end; }
-    public boolean isIdle() { return pid == IDLE; }
-}
-
-/** Console check of SRTFScheduler against hand-solved answers. (testing only, not part of the GUI) */
-class SRTFTest {
-    public static void main(String[] args) {
-        List<ProcessInfo> in = Arrays.asList(
-            new ProcessInfo(1, 0, 8), new ProcessInfo(2, 1, 4),
-            new ProcessInfo(3, 2, 9), new ProcessInfo(4, 3, 5));
-        print(new SRTFScheduler().schedule(in));
-        System.out.println("--- idle + tie case ---");
-        in = Arrays.asList(new ProcessInfo(1, 2, 3), new ProcessInfo(2, 2, 3), new ProcessInfo(3, 10, 2));
-        print(new SRTFScheduler().schedule(in));
+    public int getPid() {
+        return pid;
     }
-    static void print(ScheduleResult r) {
-        for (GanttBlock b : r.getGantt())
-            System.out.print("[" + b.getStart() + (b.isIdle() ? " Idle " : " P" + b.getPid() + " ") + b.getEnd() + "] ");
-        System.out.println();
-        for (ProcessInfo p : r.getProcesses())
-            System.out.println("P" + p.getPid() + " CT=" + p.getCompletionTime() + " TAT=" + p.getTurnaroundTime()
-                + " WT=" + p.getWaitingTime() + " RT=" + p.getResponseTime());
-        System.out.printf("avgWT=%.2f avgTAT=%.2f avgRT=%.2f util=%.2f%% thr=%.4f%n",
-            r.getAvgWaiting(), r.getAvgTurnaround(), r.getAvgResponse(), r.getCpuUtilization(), r.getThroughput());
+
+    public int getStart() {
+        return start;
+    }
+
+    public int getEnd() {
+        return end;
+    }
+
+    public void setEnd(int end) {
+        this.end = end;
+    }
+
+    public boolean isIdle() {
+        return pid == IDLE;
     }
 }

@@ -356,10 +356,10 @@ public class MainUI {
 			return;
 		}
 
-		CPUSched scheduler = new SRTFScheduler();
+		CPUSched scheduler = new SRTF();
 		ScheduleResult result = scheduler.schedule(procList);
 
-		SRTFResultFrame out = new SRTFResultFrame(result);
+		SRTF out = new SRTF(result);
 		out.startResult();
 	}
 
