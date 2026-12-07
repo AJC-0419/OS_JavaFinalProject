@@ -110,7 +110,9 @@ public class MainUI {
 			l1 = new JLabel("Group Number");
 			l2 = new JLabel("Members");
 			l3 = new JLabel("1");
-			l4 = new JLabel("hello");
+			l4 = new JLabel("<html>Aaron Josh Cabasis - Leader <br>"
+					+ "Alyssa Pauline Noche - Documentation <br> Jared Andre Carreon - Testing "
+					+ "	<br>Karl Johann Trillana - Video </html>");
 			back = new JButton("Back");
 		}
 
