@@ -247,7 +247,7 @@ public class MainUI {
 
 			b1.addActionListener(e -> {
 				if (choice == 1) {
-					// SJF logic here
+					runSJFScheduler(pid, at, bt, f);
 				} else {
 					runSRTFScheduler(pid, at, bt, f);
 				}
@@ -284,7 +284,7 @@ public class MainUI {
 		}
 	}
 
-	private void runSRTFScheduler(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
+	private List<ProcessInfo> parseProcesses(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
 		try {
 			List<ProcessInfo> procList = new ArrayList<>();
 			List<Integer> seenPids = new ArrayList<>();
@@ -300,7 +300,7 @@ public class MainUI {
 							"Row " + rowNum + " is incomplete. Fill in PID, Arrival Time, and Burst Time.",
 							"Invalid Input",
 							JOptionPane.ERROR_MESSAGE);
-					return;
+					return null;
 				}
 
 				int p = Integer.parseInt(pText);
@@ -312,7 +312,7 @@ public class MainUI {
 							"Row " + rowNum + ": PID >= 1, Arrival Time >= 0, and Burst Time >= 1.",
 							"Invalid Input",
 							JOptionPane.ERROR_MESSAGE);
-					return;
+					return null;
 				}
 
 				if (seenPids.contains(p)) {
@@ -320,25 +320,47 @@ public class MainUI {
 							"Row " + rowNum + ": PID " + p + " is already used.",
 							"Duplicate PID",
 							JOptionPane.ERROR_MESSAGE);
-					return;
+					return null;
 				}
 
 				seenPids.add(p);
 				procList.add(new ProcessInfo(p, a, b));
 			}
 
-			CPUSched scheduler = new SRTFScheduler();
-			ScheduleResult result = scheduler.schedule(procList);
-
-			SRTFResultFrame out = new SRTFResultFrame(result);
-			out.startResult();
-
+			return procList;
 		} catch (NumberFormatException ex) {
 			JOptionPane.showMessageDialog(parent,
 					"Please enter valid whole numbers for PID, Arrival Time, and Burst Time.",
 					"Format Error",
 					JOptionPane.ERROR_MESSAGE);
+			return null;
 		}
+	}
+
+	private void runSJFScheduler(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
+		List<ProcessInfo> procList = parseProcesses(pidFields, atFields, btFields, parent);
+		if (procList == null) {
+			return;
+		}
+
+		CPUSched scheduler = new SJF();
+		ScheduleResult result = scheduler.schedule(procList);
+
+		SJF out = new SJF(result);
+		out.startResult();
+	}
+
+	private void runSRTFScheduler(JTextField[] pidFields, JTextField[] atFields, JTextField[] btFields, JFrame parent) {
+		List<ProcessInfo> procList = parseProcesses(pidFields, atFields, btFields, parent);
+		if (procList == null) {
+			return;
+		}
+
+		CPUSched scheduler = new SRTFScheduler();
+		ScheduleResult result = scheduler.schedule(procList);
+
+		SRTFResultFrame out = new SRTFResultFrame(result);
+		out.startResult();
 	}
 
 	public class Algo2 {
