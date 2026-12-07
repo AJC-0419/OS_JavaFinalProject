@@ -444,7 +444,7 @@ public class MainUI {
 		CPUSched scheduler = new SJF();
 		ScheduleResult result = scheduler.schedule(procList);
 
-		SJFUI out = new SJFUI(result);
+		CPUSchedUI out = new CPUSchedUI("SJF Results", result);
 		out.startResult();
 	}
 
@@ -457,7 +457,7 @@ public class MainUI {
 		CPUSched scheduler = new SRTF();
 		ScheduleResult result = scheduler.schedule(procList);
 
-		SRTFUI out = new SRTFUI(result);
+		CPUSchedUI out = new CPUSchedUI("SRTF Results", result);
 		out.startResult();
 	}
 

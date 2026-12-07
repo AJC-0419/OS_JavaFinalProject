@@ -18,11 +18,10 @@ public class SJF implements CPUSched {
         }
 
         List<GanttBlock> gantt = new ArrayList<>();
-        int total = procs.size();
         int finished = 0;
         int time = 0;
 
-        while (finished < total) {
+        while (finished < procs.size()) {
             ProcessInfo best = pickShortest(procs, time);
 
             if (best == null) {
@@ -34,9 +33,7 @@ public class SJF implements CPUSched {
 
             best.setFirstStartTime(time);
             int end = time + best.getBurstTime();
-            for (int i = 0; i < best.getBurstTime(); i++) {
-                best.runOneUnit();
-            }
+            best.finish();
             best.setCompletionTime(end);
             gantt.add(new GanttBlock(best.getPid(), time, end));
             time = end;
