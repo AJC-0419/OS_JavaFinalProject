@@ -1,5 +1,7 @@
 package project;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
@@ -189,6 +191,7 @@ public class MainUI {
 							"Invalid", JOptionPane.ERROR_MESSAGE);
 				}
 			});
+			t1.addActionListener(e -> b1.doClick());
 		}
 
 
@@ -239,6 +242,7 @@ public class MainUI {
 			pid = new JTextField[n];
 			at = new JTextField[n];
 			bt = new JTextField[n];
+			JTextField[][] grid = new JTextField[n][3];
 
 			for (int i = 0; i < n; i++) {
 				rows[i] = new JPanel(new GridLayout(1, 3, 5, 5));
@@ -246,10 +250,16 @@ public class MainUI {
 				at[i] = new JTextField(8);
 				bt[i] = new JTextField(8);
 
+				grid[i][0] = pid[i];
+				grid[i][1] = at[i];
+				grid[i][2] = bt[i];
+
 				rows[i].add(pid[i]);
 				rows[i].add(at[i]);
 				rows[i].add(bt[i]);
 			}
+
+			setupNavigation(grid);
 
 			b1.addActionListener(e -> {
 				if (choice == 1) {
@@ -260,6 +270,68 @@ public class MainUI {
 			});
 			b2.addActionListener(e -> resetFields());
 		}
+
+		private void focusCell(JTextField[][] grid, int r, int c) {
+			JTextField target = grid[r][c];
+			target.requestFocusInWindow();
+			target.selectAll();
+			target.scrollRectToVisible(new Rectangle(0, 0, target.getWidth(), target.getHeight()));
+		}
+
+		private void setupNavigation(JTextField[][] grid) {
+			for (int r = 0; r < n; r++) {
+				for (int c = 0; c < 3; c++) {
+					final int row = r;
+					final int col = c;
+					JTextField field = grid[row][col];
+
+					field.addKeyListener(new KeyAdapter() {
+						@Override
+						public void keyPressed(KeyEvent e) {
+							int code = e.getKeyCode();
+							String text = field.getText();
+							boolean allSelected = !text.isEmpty()
+									&& field.getSelectionStart() == 0
+									&& field.getSelectionEnd() == text.length();
+
+							if (code == KeyEvent.VK_ENTER) {
+								e.consume();
+								if (col < 2) {
+									focusCell(grid, row, col + 1);
+								} else if (row < n - 1) {
+									focusCell(grid, row + 1, 0);
+								} else {
+									b1.doClick();
+								}
+							} else if (code == KeyEvent.VK_RIGHT
+									&& (allSelected || field.getCaretPosition() == text.length())) {
+								e.consume();
+								if (col < 2) {
+									focusCell(grid, row, col + 1);
+								} else if (row < n - 1) {
+									focusCell(grid, row + 1, 0);
+								}
+							} else if (code == KeyEvent.VK_LEFT
+									&& (allSelected || field.getCaretPosition() == 0)) {
+								e.consume();
+								if (col > 0) {
+									focusCell(grid, row, col - 1);
+								} else if (row > 0) {
+									focusCell(grid, row - 1, 2);
+								}
+							} else if (code == KeyEvent.VK_DOWN && row < n - 1) {
+								e.consume();
+								focusCell(grid, row + 1, col);
+							} else if (code == KeyEvent.VK_UP && row > 0) {
+								e.consume();
+								focusCell(grid, row - 1, col);
+							}
+						}
+					});
+				}
+			}
+		}
+
 		private void resetFields() {
 			for (int i = 0; i < n; i++) {
 				pid[i].setText("");
@@ -287,6 +359,7 @@ public class MainUI {
 			f.setSize(400, 400);
 			f.setLocationRelativeTo(null);
 			f.setVisible(true);
+			pid[0].requestFocusInWindow();
 		}
 	}
 
